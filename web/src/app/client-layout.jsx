@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import InstallPrompt from "@/components/pwa/InstallPrompt";
-import { ADVISOR_ONLY } from "@/config/features";
 
 export default function ClientLayout({ children }) {
   useEffect(() => {
@@ -15,7 +14,7 @@ export default function ClientLayout({ children }) {
 
   return (
     <>
-      {!ADVISOR_ONLY && <InstallPrompt />}
+      <InstallPrompt />
       {children}
     </>
   );
