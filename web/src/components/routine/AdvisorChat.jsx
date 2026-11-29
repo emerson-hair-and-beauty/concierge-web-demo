@@ -326,7 +326,7 @@ export default function AdvisorChat({
               id="advisor-chat-input"
               fullWidth
               size="small"
-              placeholder={pendingClarification ? "Or type your own answer..." : "Tell me about your hair..."}
+              placeholder={pendingClarification ? "Or type your own answer..." : "Tell me about your curls..."}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleSend()}
