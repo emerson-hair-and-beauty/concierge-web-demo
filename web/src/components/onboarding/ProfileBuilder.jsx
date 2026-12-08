@@ -25,7 +25,6 @@ import ScalpConditionStep from "@/components/steps/ScalpConditionStep";
 import TreatmentHistoryStep from "@/components/steps/TreatmentHistoryStep";
 import AcUsageStep from "@/components/steps/AcUsageStep";
 import WaterFiltrationStep from "@/components/steps/WaterFiltrationStep";
-import PhotoUploadStep from "@/components/steps/PhotoUploadStep";
 import MainConcernStep from "@/components/steps/MainConcernStep";
 import CurrentProductsStep from "@/components/steps/CurrentProductsStep";
 
@@ -181,12 +180,6 @@ const QUESTION_STEPS = [
     title: "About You",
     component: <AboutYouStep />,
     validate: (sel) => !!(sel.first_name?.trim() && sel.emirate && sel.gender && sel.hair_length),
-  },
-  {
-    key: "photo_upload",
-    title: "Hair Photo",
-    component: <PhotoUploadStep />,
-    validate: (sel) => true, // Optional step
   },
   {
     key: "hair_texture",
