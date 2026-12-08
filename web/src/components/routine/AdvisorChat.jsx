@@ -11,12 +11,12 @@ import {
   CircularProgress,
   Avatar,
   Backdrop,
-  Chip,
 } from '@mui/material';
 import SpaIcon from '@mui/icons-material/Spa';
 import CloseIcon from '@mui/icons-material/Close';
 import SendIcon from '@mui/icons-material/Send';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
+import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
@@ -190,6 +190,9 @@ const OptionRow = styled(Box)({
 
 // variant="floating" (default): a button in the corner opens a panel.
 // variant="page": the chat fills the page.
+// profile: the curl profile from the profile builder (utils/advisorProfile.js), or null.
+// autoStart: send the profile as the first message when the chat opens.
+// onEditProfile: adds an "Edit profile" button that opens the profile builder again.
 export default function AdvisorChat({
   isOpenExternal,
   onCloseExternal,
@@ -197,6 +200,9 @@ export default function AdvisorChat({
   variant = 'floating',
   onSignOut,
   userId,
+  profile = null,
+  autoStart = false,
+  onEditProfile,
 }) {
   const isPage = variant === 'page';
   const [internalOpen, setInternalOpen] = useState(false);
@@ -220,7 +226,6 @@ export default function AdvisorChat({
     messages,
     isLoading,
     activeOptions,
-    intakeProgress,
     completedIntake,
     latestProducts,
     latestRecommendationText,
@@ -231,7 +236,7 @@ export default function AdvisorChat({
     sendMessage,
     selectOption,
     resetChat,
-  } = useAdvisorChat(userId);
+  } = useAdvisorChat(userId, { profile, autoStart });
 
   const scrollRef = useRef(null);
 
@@ -329,19 +334,16 @@ export default function AdvisorChat({
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-          {intakeProgress && (
-            <Chip
+          {onEditProfile && (
+            <IconButton
               size="small"
-              label={`Step ${intakeProgress.current} of ${intakeProgress.total}`}
-              sx={{
-                height: 24,
-                fontSize: '0.72rem',
-                fontWeight: 600,
-                bgcolor: '#F4EFE8',
-                color: ESPRESSO,
-                border: `1px solid ${CARD_BORDER}`,
-              }}
-            />
+              onClick={onEditProfile}
+              disabled={isLoading}
+              sx={{ color: '#756657', '&:hover': { color: ESPRESSO_DARK } }}
+              title="Edit profile"
+            >
+              <ManageAccountsOutlinedIcon fontSize="small" />
+            </IconButton>
           )}
           {messages.length > 1 && (
             <IconButton

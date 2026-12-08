@@ -1,12 +1,22 @@
 "use client";
 
-import React, { useEffect, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Box, Button, Typography } from "@mui/material";
 import SpaIcon from "@mui/icons-material/Spa";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import AdvisorChat from "@/components/routine/AdvisorChat";
+import ProfileBuilder from "@/components/onboarding/ProfileBuilder";
+import ProfileCreatingStep from "@/components/steps/ProfileCreatingStep";
+import useOnboardingStore from "@/hooks/useOnboardingStore";
+import { getAdvisorGuestId } from "@/hooks/useAdvisorChat";
+import { saveAdvisorProfile } from "@/app/actions/advisorProfile";
+import { buildAdvisorProfile, isProfileComplete } from "@/utils/advisorProfile";
 
 const STARTED_SESSION_KEY = "curl_concierge_started";
+// Set when the guest finishes the profile builder. On a later visit the chat
+// opens at once with the saved profile.
+const PROFILE_DONE_KEY = "curl_concierge_profile_done";
+const SAVE_TIMEOUT_MS = 8000;
 const ESPRESSO = "#3D3024";
 const ESPRESSO_DARK = "#261D15";
 const MUTED_EARTH = "#756657";
@@ -21,27 +31,65 @@ const getStartedSnapshot = () => {
   }
 };
 const getServerStartedSnapshot = () => false;
+const getProfileDoneSnapshot = () => {
+  try {
+    return window.localStorage.getItem(PROFILE_DONE_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+// Saves the profile to Supabase. A slow or failed save does not stop the guest:
+// the first chat message carries the same facts. Failures go to the console.
+const saveProfileWithTimeout = async (profile) => {
+  const timeout = new Promise((resolve) =>
+    setTimeout(() => resolve({ success: false, error: "timeout" }), SAVE_TIMEOUT_MS)
+  );
+  try {
+    const result = await Promise.race([saveAdvisorProfile(getAdvisorGuestId(), profile), timeout]);
+    if (!result?.success) {
+      console.error("[AdvisorHome] The profile was not saved:", result?.error);
+    } else if (result.extrasSaved === false) {
+      console.error("[AdvisorHome] The new profile fields were not saved. See the server log.");
+    }
+    return result;
+  } catch (error) {
+    console.error("[AdvisorHome] The profile save failed:", error);
+    return { success: false, error: error?.message };
+  }
+};
 
 // The home screen in advisor-only mode (see src/config/features.js).
-// Guests start right away without Google sign-in: one clear line explaining
-// what the app does, one button to start, then the guided chat conversation.
+// Guests do not sign in. The flow is:
+//   1. The welcome screen: one line and one button.
+//   2. The curl profile builder (the same steps as /onboarding, plus the new questions).
+//   3. The "creating your profile" screen, while the profile saves to Supabase.
+//   4. The full-page advisor chat. Its first message sends the profile.
 export default function AdvisorHome() {
-  const [startedNow, setStartedNow] = useState(false);
-  const startedInSession = useSyncExternalStore(
-    noopSubscribe,
-    getStartedSnapshot,
-    getServerStartedSnapshot
-  );
-  const started = startedNow || startedInSession;
+  // null: use the stored flags. Otherwise "builder" | "creating" | "chat".
+  const [stage, setStage] = useState(null);
+  const [chatKey, setChatKey] = useState(0);
+  const [autoStart, setAutoStart] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const savePromiseRef = useRef(null);
+
+  const selections = useOnboardingStore((s) => s.selections);
+  const profile = useMemo(() => buildAdvisorProfile(selections || {}), [selections]);
+
+  const startedInSession = useSyncExternalStore(noopSubscribe, getStartedSnapshot, getServerStartedSnapshot);
+  const profileDone = useSyncExternalStore(noopSubscribe, getProfileDoneSnapshot, getServerStartedSnapshot);
+
+  const currentStage =
+    stage ||
+    (profileDone && isProfileComplete(profile) ? "chat" : startedInSession ? "builder" : "welcome");
 
   useEffect(() => {
-    // Wake the Render backend while the guest reads the welcome screen and
-    // taps through the 4 local intake questions.
+    // Wake the Render backend while the guest goes through the profile builder.
     fetch("/api/advisor/warmup").catch(() => {});
   }, []);
 
   const handleStart = () => {
-    setStartedNow(true);
+    setStage("builder");
     try {
       window.sessionStorage.setItem(STARTED_SESSION_KEY, "1");
     } catch {
@@ -49,8 +97,53 @@ export default function AdvisorHome() {
     }
   };
 
-  if (started) {
-    return <AdvisorChat variant="page" />;
+  const handleBuilderComplete = () => {
+    savePromiseRef.current = saveProfileWithTimeout(profile);
+    setStage("creating");
+  };
+
+  // ProfileCreatingStep calls this after its 3.5 s animation. The chat opens
+  // when the save is also done (or after SAVE_TIMEOUT_MS).
+  const handleCreatingComplete = useCallback(async () => {
+    await savePromiseRef.current;
+    try {
+      window.localStorage.setItem(PROFILE_DONE_KEY, "1");
+    } catch {
+      // Without storage, the guest sees the builder again on the next visit.
+    }
+    setEditing(false);
+    setAutoStart(true);
+    setChatKey((k) => k + 1);
+    setStage("chat");
+  }, []);
+
+  const handleEditProfile = () => {
+    setEditing(true);
+    setStage("builder");
+  };
+
+  if (currentStage === "builder") {
+    return <ProfileBuilder showWelcome={false} key={editing ? "edit" : "new"} onComplete={handleBuilderComplete} />;
+  }
+
+  if (currentStage === "creating") {
+    return (
+      <Box sx={{ height: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", px: 3, bgcolor: "#FDFCF9" }}>
+        <ProfileCreatingStep onComplete={handleCreatingComplete} />
+      </Box>
+    );
+  }
+
+  if (currentStage === "chat") {
+    return (
+      <AdvisorChat
+        key={chatKey}
+        variant="page"
+        profile={profile}
+        autoStart={autoStart}
+        onEditProfile={handleEditProfile}
+      />
+    );
   }
 
   return (
@@ -121,7 +214,7 @@ export default function AdvisorHome() {
             maxWidth: 340,
           }}
         >
-          Get a personalised curl routine and product picks for your hair in 4 quick taps.
+          Answer a few questions about your curls. Then get a personalised routine and product picks.
         </Typography>
 
         <Button
@@ -147,7 +240,7 @@ export default function AdvisorHome() {
             },
           }}
         >
-          Find My Routine
+          Create My Curl Profile
         </Button>
 
         <Typography
@@ -158,7 +251,7 @@ export default function AdvisorHome() {
             fontSize: "0.78rem",
           }}
         >
-          No sign-in needed · Takes about 30 seconds
+          No sign-in needed · Takes about 2 minutes
         </Typography>
       </Box>
     </Box>

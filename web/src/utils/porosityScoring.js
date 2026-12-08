@@ -15,14 +15,21 @@ import { POROSITY_QUESTIONS } from "@/constants/onboardingData";
  * - Score > 4: "High Porosity"
  *
  * @param {Object} answers - Key-value map of question keys to selected values
- * @returns {string} - "Low Porosity", "Medium Porosity", or "High Porosity"
+ * Questions with `scored: false` do not add to the score. When the guest says
+ * that the roots and the ends behave differently (q5 = "yes"), the result is
+ * "Mixed Porosity".
+ *
+ * @returns {string} - "Low Porosity", "Medium Porosity", "High Porosity", or "Mixed Porosity"
  */
 export function calculatePorosityLevel(answers) {
   let score = 0;
 
   if (!answers) return "Unknown";
 
+  if (answers.q5 === "yes") return "Mixed Porosity";
+
   POROSITY_QUESTIONS.forEach((q) => {
+    if (q.scored === false) return;
     const selectedValue = answers[q.key];
     if (selectedValue) {
       const optionIndex = q.options.findIndex(

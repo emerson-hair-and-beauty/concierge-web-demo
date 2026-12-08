@@ -73,7 +73,8 @@ const initialSelections = {
   // New profile fields
   email: null,
   first_name: null,
-  location: null, // Unified location field
+  location: null, // The country. The location step sets it to "United Arab Emirates".
+  emirate: null, // One of UAE_EMIRATES
   gender: null,
   hair_length: null,
   humidity_response: null, // "Frizz", "Limp", "No Effect"
@@ -89,11 +90,16 @@ const initialSelections = {
     q2: null,
     q3: null,
     q4: null,
+    q5: null, // Roots and ends behave differently: "yes" gives "Mixed Porosity"
   },
   
   // Legacy / Internal fields
   scalp_condition: null,
   is_damaged: null,
+
+  // Advisor questions (added after the Curls, Coffee & Conversation event)
+  main_concern: null,     // A MAIN_CONCERN_OPTIONS label
+  current_products: null, // Free text, NO_ROUTINE_LABEL, or null (skipped)
 
   // Environmental / lifestyle factors
   in_ac: null,           // "Yes, most of the day" or "Not really"

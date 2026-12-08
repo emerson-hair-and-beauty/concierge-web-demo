@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import { typographyStyles } from "@/styles/typographyStyles";
 import useOnboardingStore from "@/hooks/useOnboardingStore";
-import { GCC_COUNTRIES, GENDER_OPTIONS, HAIR_LENGTH_OPTIONS } from "@/constants/onboardingData";
+import { UAE_EMIRATES, UAE_COUNTRY, GENDER_OPTIONS, HAIR_LENGTH_OPTIONS } from "@/constants/onboardingData";
 
 const DARK_GREEN = "#2D5A4A";
 const SAGE = "#95ABA1";
@@ -21,6 +21,13 @@ export default function AboutYouStep() {
   const setSelection = useOnboardingStore((s) => s.setSelection);
 
   const handleField = (key) => (e) => setSelection(key, e.target.value);
+
+  // The guest picks an emirate. The country goes into `location`, because the
+  // backend reads `location` as a country.
+  const handleEmirate = (e) => {
+    setSelection("emirate", e.target.value);
+    setSelection("location", UAE_COUNTRY);
+  };
 
   return (
     <Box sx={{ maxWidth: 520, mx: "auto" }}>
@@ -59,15 +66,15 @@ export default function AboutYouStep() {
 
         {/* Location */}
         <TextField
-          label="Location"
+          label="Emirate"
           variant="outlined"
           select
           fullWidth
-          value={selections.location || ""}
-          onChange={handleField("location")}
+          value={selections.emirate || ""}
+          onChange={handleEmirate}
           sx={fieldSx}
         >
-          {GCC_COUNTRIES.map((c) => (
+          {UAE_EMIRATES.map((c) => (
             <MenuItem key={c} value={c}>
               {c}
             </MenuItem>
