@@ -122,8 +122,11 @@ export const useAdvisorChat = (userId, { profile = null, autoStart = false } = {
     return guestIdRef.current;
   }, [userId]);
 
+  // `intake` goes only with the first message after the profile builder. The
+  // backend saves the main concern and the products as facts, and its first
+  // reply then asks one question.
   const streamFromBackend = useCallback(
-    async ({ message, appendUserBubble = true }) => {
+    async ({ message, appendUserBubble = true, intake = null }) => {
       const trimmedMessage = (message || '').trim();
       if (!trimmedMessage) return;
 
@@ -150,6 +153,9 @@ export const useAdvisorChat = (userId, { profile = null, autoStart = false } = {
           message: trimmedMessage,
           session_id: getSessionId(),
         };
+        if (intake) {
+          requestBody.intake = intake;
+        }
 
         const response = await fetch('/api/advisor/chat', {
           method: 'POST',
@@ -279,13 +285,22 @@ export const useAdvisorChat = (userId, { profile = null, autoStart = false } = {
     [getResolvedUserId, getSessionId, latestRecommendationText]
   );
 
+  // The first message after the profile builder: the profile in words, and the intake.
+  const sendProfile = useCallback(() => {
+    streamFromBackend({
+      message: buildProfileMessage(profile),
+      appendUserBubble: false,
+      intake: buildKlaviyoIntake(profile),
+    });
+  }, [profile, streamFromBackend]);
+
   // Send the profile as the first message, one time per mount. The ref stops
   // the second run of this effect in React Strict Mode.
   useEffect(() => {
     if (!autoStart || !profile || autoStartedRef.current) return;
     autoStartedRef.current = true;
-    streamFromBackend({ message: buildProfileMessage(profile), appendUserBubble: false });
-  }, [autoStart, profile, streamFromBackend]);
+    sendProfile();
+  }, [autoStart, profile, sendProfile]);
 
   const selectOption = useCallback(
     (optionOrLabel) => {
@@ -319,9 +334,9 @@ export const useAdvisorChat = (userId, { profile = null, autoStart = false } = {
     setStatusText('');
     setAwaitingReply(false);
     if (autoStart && profile) {
-      streamFromBackend({ message: buildProfileMessage(profile), appendUserBubble: false });
+      sendProfile();
     }
-  }, [autoStart, profile, streamFromBackend]);
+  }, [autoStart, profile, sendProfile]);
 
   const activeOptions = !isLoading ? pendingClarification?.options || [] : [];
 
