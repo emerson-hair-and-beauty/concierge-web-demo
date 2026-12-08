@@ -8,7 +8,7 @@ export default function TreatmentHistoryStep() {
   const options = PROCESSING_OPTIONS;
 
   const description = {
-    title: "Has your hair been chemically treated?",
+    title: "Has your hair been chemically treated in the last 24 months?",
     description: "Select the option that best describes your hair's history.",
     footnote: "Treatment History",
   };

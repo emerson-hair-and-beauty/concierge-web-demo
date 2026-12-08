@@ -5,11 +5,21 @@ export async function POST(req) {
     // Proxy to the backend's advisor chat endpoint (decision-state pipeline).
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://concierge-jzf8.onrender.com';
 
-    const response = await fetch(`${apiUrl}/api/advisor/chat/stream`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    const sendUpstream = (payload) =>
+      fetch(`${apiUrl}/api/advisor/chat/stream`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+    let response = await sendUpstream(body);
+
+    // Fallback if the backend schema has not yet added the optional `intake` field
+    // and rejects extra fields with 422.
+    if (response.status === 422 && body && typeof body === 'object' && 'intake' in body) {
+      const { intake: _ignored, ...legacyBody } = body;
+      response = await sendUpstream(legacyBody);
+    }
 
     if (!response.ok || !response.body) {
       const errorText = await response.text().catch(() => '');

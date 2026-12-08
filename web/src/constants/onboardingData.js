@@ -1,5 +1,20 @@
 import React from "react";
 
+// The app is only available in the UAE, so the location step lists the 7 emirates.
+// The profile saves the emirate in `emirate`, and "United Arab Emirates" in `location`.
+// The backend reads `location` as a country for its hard-water check.
+export const UAE_EMIRATES = [
+  "Abu Dhabi",
+  "Dubai",
+  "Sharjah",
+  "Ajman",
+  "Umm Al Quwain",
+  "Ras Al Khaimah",
+  "Fujairah",
+];
+
+export const UAE_COUNTRY = "United Arab Emirates";
+
 export const GCC_COUNTRIES = [
   "United Arab Emirates",
   "Saudi Arabia",
@@ -214,4 +229,26 @@ export const POROSITY_QUESTIONS = [
       { value: "yes", label: "They absorb very quickly and don't feel like they stay on the surface", description: null, icon: "check_solid" },
     ],
   },
+  {
+    // This question does not add to the porosity score.
+    // A "yes" makes the result "Mixed Porosity" (see utils/porosityScoring.js).
+    key: "q5",
+    scored: false,
+    question: "Do your roots and your ends behave differently?",
+    options: [
+      { value: "no", label: "No, about the same", description: "My hair feels much the same from root to tip.", icon: "porosity_smooth" },
+      { value: "yes", label: "Yes, they are different", description: "For example, my ends are drier or frizzier than my roots.", icon: "porosity_wiry" },
+    ],
+  },
 ];
+
+// The main problem that the guest wants to solve now.
+export const MAIN_CONCERN_OPTIONS = [
+  { value: "frizz", label: "Frizz & humidity", description: "My curls frizz or lose their shape in the heat and humidity.", icon: "porosity_wiry" },
+  { value: "dryness", label: "Dryness & moisture", description: "My hair feels dry, rough, or does not hold moisture.", icon: "scalp_dry" },
+  { value: "definition", label: "Curl definition & hold", description: "My curls do not clump, or the style does not last.", icon: "texture_curly" },
+  { value: "weighed_down", label: "Flat / weighed-down curls", description: "My curls feel heavy, limp, or coated.", icon: "density_thin" },
+  { value: "scalp_buildup", label: "Scalp care or buildup", description: "My scalp feels itchy, oily, flaky, or my products build up.", icon: "scalp_oily" },
+];
+
+export const NO_ROUTINE_LABEL = "I don't have a set routine yet";

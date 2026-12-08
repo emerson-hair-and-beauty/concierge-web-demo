@@ -13,7 +13,6 @@ import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import useOnboardingStore from "@/hooks/useOnboardingStore";
 import { uploadImageAction } from "@/app/actions/imageUpload";
 import { saveUserMetadata } from "@/app/actions/userMetadata";
-import { auth } from "@/config/firebase";
 import { typographyStyles } from "../../styles/typographyStyles";
 
 const DARK_GREEN = "#2D5A4A";
@@ -42,7 +41,9 @@ const PhotoUploadStep = () => {
         if (result.success) {
           setSelection("hair_photo_url", result.url);
           
-          // Sync with Supabase Metadata
+          // Sync with Supabase Metadata. Firebase loads only here, so that the
+          // advisor home page does not download it for guests.
+          const { auth } = await import("@/config/firebase");
           const user = auth.currentUser;
           if (user) {
             const { selections } = useOnboardingStore.getState();
