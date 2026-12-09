@@ -12,9 +12,8 @@ import {
 import { typographyStyles } from "@/styles/typographyStyles";
 import useOnboardingStore from "@/hooks/useOnboardingStore";
 import { UAE_EMIRATES, UAE_COUNTRY, GENDER_OPTIONS, HAIR_LENGTH_OPTIONS } from "@/constants/onboardingData";
+import { SURFACE, INK, BODY_TEXT, MUTED_TEXT, SLATE, BORDER, BORDER_STRONG, questionTitleSx } from "@/styles/curlConcierge";
 
-const DARK_GREEN = "#2D5A4A";
-const SAGE = "#95ABA1";
 
 export default function AboutYouStep() {
   const selections = useOnboardingStore((s) => s.selections);
@@ -34,9 +33,8 @@ export default function AboutYouStep() {
       <Typography
         sx={{
           ...typographyStyles.h2,
+          ...questionTitleSx,
           fontSize: { xs: "1.5rem", md: "1.9rem" },
-          fontWeight: 800,
-          color: DARK_GREEN,
           mb: 0.5,
         }}
       >
@@ -45,7 +43,7 @@ export default function AboutYouStep() {
       <Typography
         sx={{
           fontSize: "0.9rem",
-          color: "#666",
+          color: MUTED_TEXT,
           mb: 3.5,
           lineHeight: 1.6,
         }}
@@ -87,7 +85,7 @@ export default function AboutYouStep() {
             sx={{
               fontSize: "0.8rem",
               fontWeight: 600,
-              color: "#888",
+              color: MUTED_TEXT,
               letterSpacing: "0.05em",
               mb: 1.5,
               textTransform: "uppercase",
@@ -103,18 +101,18 @@ export default function AboutYouStep() {
                 sx={{
                   px: 2.5,
                   py: 1,
-                  borderRadius: "100px",
+                  borderRadius: "6px",
                   border: "1.5px solid",
                   borderColor:
-                    selections.gender === g.value ? DARK_GREEN : "rgba(0,0,0,0.15)",
+                    selections.gender === g.value ? SLATE : BORDER_STRONG,
                   bgcolor:
                     selections.gender === g.value
-                      ? "rgba(45,90,74,0.07)"
+                      ? "rgba(52, 64, 62, 0.07)"
                       : "transparent",
                   cursor: "pointer",
                   transition: "all 0.18s ease",
                   "&:hover": {
-                    borderColor: DARK_GREEN,
+                    borderColor: SLATE,
                   },
                 }}
               >
@@ -122,7 +120,7 @@ export default function AboutYouStep() {
                   sx={{
                     fontSize: "0.9rem",
                     fontWeight: selections.gender === g.value ? 700 : 500,
-                    color: selections.gender === g.value ? DARK_GREEN : "#444",
+                    color: selections.gender === g.value ? SLATE : BODY_TEXT,
                   }}
                 >
                   {g.label}
@@ -138,7 +136,7 @@ export default function AboutYouStep() {
             sx={{
               fontSize: "0.8rem",
               fontWeight: 600,
-              color: "#888",
+              color: MUTED_TEXT,
               letterSpacing: "0.05em",
               mb: 1.5,
               textTransform: "uppercase",
@@ -154,23 +152,23 @@ export default function AboutYouStep() {
                 sx={{
                   px: 2.5,
                   py: 1.5,
-                  borderRadius: "12px",
+                  borderRadius: "8px",
                   border: "1.5px solid",
                   borderColor:
                     selections.hair_length === opt.value
-                      ? DARK_GREEN
-                      : "rgba(0,0,0,0.1)",
+                      ? SLATE
+                      : BORDER,
                   bgcolor:
                     selections.hair_length === opt.value
-                      ? "rgba(45,90,74,0.07)"
-                      : "#FFF",
+                      ? "rgba(52, 64, 62, 0.07)"
+                      : SURFACE,
                   cursor: "pointer",
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
                   transition: "all 0.18s ease",
                   "&:hover": {
-                    borderColor: DARK_GREEN,
+                    borderColor: SLATE,
                   },
                 }}
               >
@@ -179,12 +177,12 @@ export default function AboutYouStep() {
                     fontSize: "0.9rem",
                     fontWeight: selections.hair_length === opt.value ? 700 : 500,
                     color:
-                      selections.hair_length === opt.value ? DARK_GREEN : "#333",
+                      selections.hair_length === opt.value ? SLATE : INK,
                   }}
                 >
                   {opt.label}
                 </Typography>
-                <Typography sx={{ fontSize: "0.78rem", color: "#999" }}>
+                <Typography sx={{ fontSize: "0.78rem", color: MUTED_TEXT }}>
                   {opt.description}
                 </Typography>
               </Box>
@@ -198,12 +196,13 @@ export default function AboutYouStep() {
 
 const fieldSx = {
   "& .MuiOutlinedInput-root": {
-    borderRadius: "12px",
+    borderRadius: "8px",
+    bgcolor: SURFACE,
     "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-      borderColor: "#2D5A4A",
+      borderColor: SLATE,
     },
   },
   "& .MuiInputLabel-root.Mui-focused": {
-    color: "#2D5A4A",
+    color: SLATE,
   },
 };

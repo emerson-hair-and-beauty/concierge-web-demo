@@ -3,6 +3,7 @@ import RadioOptionCard from "./RadioOptionCard";
 import { Box, Chip, Typography } from "@mui/material";
 import useOnboardingStore from "../../hooks/useOnboardingStore";
 import { typographyStyles } from "../../styles/typographyStyles";
+import { MUTED_TEXT, questionTitleSx } from "@/styles/curlConcierge";
 
 // SingleRadioOnboarding now supports optional controlled usage and
 // an optional `stepKey` prop. If `stepKey` is provided, the component
@@ -62,6 +63,7 @@ export default function SingleRadioOnboarding({
       <Box sx={{ width: "100%", textAlign: "left", mb: 1 }}>
         <Typography sx={{ 
           ...typographyStyles.h2,
+          ...questionTitleSx,
           fontSize: { xs: "1.5rem", md: "2rem" },
           mb: 0.5
         }}>
@@ -69,7 +71,7 @@ export default function SingleRadioOnboarding({
         </Typography>
         <Typography sx={{ 
           ...typographyStyles.caption, 
-          color: "#0009",
+          color: MUTED_TEXT,
           fontSize: { xs: "0.85rem", md: "1rem" }
         }}>
           {description.description}
@@ -103,7 +105,8 @@ export default function SingleRadioOnboarding({
         label={description.footnote}
         sx={{ 
           ...typographyStyles, 
-          backgroundColor: "#F2F8F4", 
+          backgroundColor: "rgba(255, 251, 249, 0.7)",
+          color: MUTED_TEXT, 
           mt: 2,
           px: 2, 
           py: 1.5,

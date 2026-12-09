@@ -6,6 +6,7 @@ import {typographyStyles }from "@/styles/typographyStyles";
 import { POROSITY_QUESTIONS } from "@/constants/onboardingData";
 import useOnboardingStore from "@/hooks/useOnboardingStore";
 import OnboardingIcon from "../onboarding/OnboardingIcon";
+import { SURFACE, SLATE, SLATE_TINT, BORDER, questionTitleSx } from "@/styles/curlConcierge";
 
 export default function PorosityStep() {
   const porosity = useOnboardingStore((s) => s.selections.hair_porosity);
@@ -24,9 +25,10 @@ export default function PorosityStep() {
       <Typography
         sx={{
           ...typographyStyles.h2,
+          ...questionTitleSx,
+          fontSize: { xs: "1.5rem", md: "2rem" },
           textAlign: "center",
           mb: 1,
-          fontWeight: 700,
         }}
       >
         Porosity
@@ -70,9 +72,9 @@ export default function PorosityStep() {
                         sx={{
                           cursor: "pointer",
                           border: isChecked
-                            ? "2px solid #2D5A4A"
-                            : "2px solid #e0e0e0",
-                          backgroundColor: isChecked ? "#E8F4F0" : "white",
+                            ? `2px solid ${SLATE}`
+                            : `2px solid ${BORDER}`,
+                          backgroundColor: isChecked ? SLATE_TINT : SURFACE,
                           boxShadow: isChecked ? 3 : 1,
                           display: "flex",
                           flexDirection: "row", // Horizontal on mobile initially
@@ -82,8 +84,8 @@ export default function PorosityStep() {
                           gap: 2,
                           transition: "all 0.2s ease",
                           "&:hover": {
-                            borderColor: "#2D5A4A",
-                            backgroundColor: isChecked ? "#E8F4F0" : "#fafafa",
+                            borderColor: SLATE,
+                            backgroundColor: isChecked ? SLATE_TINT : "#FFF7F4",
                           },
                         }}
                         elevation={0}
@@ -105,7 +107,7 @@ export default function PorosityStep() {
                             sx={{
                               ...typographyStyles.caption,
                               fontWeight: isChecked ? 600 : 500,
-                              color: isChecked ? "#2D5A4A" : "text.primary",
+                              color: isChecked ? SLATE : "text.primary",
                               fontSize: "0.9rem",
                               textAlign: "left",
                             }}
@@ -116,7 +118,7 @@ export default function PorosityStep() {
                             <Typography
                               sx={{
                                 fontSize: "0.75rem",
-                                color: isChecked ? "#2D5A4A" : "text.secondary",
+                                color: isChecked ? SLATE : "text.secondary",
                                 textAlign: "left",
                                 lineHeight: 1.3,
                               }}

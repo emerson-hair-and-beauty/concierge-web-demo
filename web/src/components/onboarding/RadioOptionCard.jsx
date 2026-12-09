@@ -3,6 +3,7 @@ import { typographyStyles } from "../../styles/typographyStyles";
 import RadioButtonCheckedIcon from "@mui/icons-material/RadioButtonChecked";
 import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
 import OnboardingIcon from "./OnboardingIcon";
+import { SURFACE, SLATE, SLATE_TINT, BORDER } from "@/styles/curlConcierge";
 
 export default function RadioOptionCard({ option, isChecked }) {
   const isImagePath = typeof option.icon === "string" && (option.icon.startsWith("/") || option.icon.startsWith("http"));
@@ -17,15 +18,15 @@ export default function RadioOptionCard({ option, isChecked }) {
         p: { xs: 2, md: 3 },
         gap: { xs: 2, md: 3 },
         userSelect: "none",
-        borderRadius: "12px",
-        backgroundColor: isChecked ? "#E8F4F0" : "white",
-        border: isChecked ? "2px solid #2D5A4A" : "2px solid #e0e0e0",
+        borderRadius: "8px",
+        backgroundColor: isChecked ? SLATE_TINT : SURFACE,
+        border: isChecked ? `2px solid ${SLATE}` : `2px solid ${BORDER}`,
         WebkitTapHighlightColor: "transparent",
         transition: "background-color 0.2s, border-color 0.2s",
         boxShadow: "none",
         "&:hover": {
-          borderColor: "#2D5A4A",
-          backgroundColor: isChecked ? "#E8F4F0" : "#fafafa",
+          borderColor: SLATE,
+          backgroundColor: isChecked ? SLATE_TINT : "#FFF7F4",
         },
       }}
     >
@@ -67,7 +68,7 @@ export default function RadioOptionCard({ option, isChecked }) {
           sx={{
             ...typographyStyles,
             fontWeight: 600,
-            color: isChecked ? "#2D5A4A" : "text.primary",
+            color: isChecked ? SLATE : "text.primary",
           }}
         >
           {option.label}
@@ -87,9 +88,9 @@ export default function RadioOptionCard({ option, isChecked }) {
       {/* Radio Button Section */}
       <Box sx={{ display: "flex" }}>
         {isChecked ? (
-          <RadioButtonCheckedIcon sx={{ color: "#2D5A4A" }} />
+          <RadioButtonCheckedIcon sx={{ color: SLATE }} />
         ) : (
-          <RadioButtonUncheckedIcon sx={{ color: "grey" }} />
+          <RadioButtonUncheckedIcon sx={{ color: "rgba(43, 39, 37, 0.35)" }} />
         )}
       </Box>
     </Card>
