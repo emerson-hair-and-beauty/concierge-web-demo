@@ -1,5 +1,12 @@
 import { calculatePorosityLevel } from "@/utils/porosityScoring";
-import { UAE_COUNTRY } from "@/constants/onboardingData";
+import { UAE_COUNTRY, HAIR_LENGTH_OPTIONS } from "@/constants/onboardingData";
+
+// "Medium (shoulder to mid-back)" for the value "medium". A value that is not
+// in the list (for example, from an older version of the builder) shows as it is.
+const hairLengthText = (value) => {
+  const option = HAIR_LENGTH_OPTIONS.find((o) => o.value === value);
+  return option ? `${option.label} (${option.description.toLowerCase()})` : value;
+};
 
 // Turns the profile builder answers (useOnboardingStore selections) into one
 // flat profile. The keys match the Supabase `user_metadata` columns, because
@@ -45,7 +52,7 @@ export function buildProfileMessage(profile) {
     ["Location", profile.emirate ? `${profile.emirate}, UAE` : profile.location],
     ["Curl pattern", profile.texture],
     ["Density", profile.density],
-    ["Hair length", profile.hair_length],
+    ["Hair length", hairLengthText(profile.hair_length)],
     ["Porosity", profile.moisture_behaviour],
     ["In humid weather", profile.humidity_response],
     ["Scalp", profile.scalp],
