@@ -202,6 +202,7 @@ export default function AdvisorChat({
   userId,
   profile = null,
   autoStart = false,
+  persistChat = false,
   onEditProfile,
 }) {
   const isPage = variant === 'page';
@@ -236,7 +237,7 @@ export default function AdvisorChat({
     sendMessage,
     selectOption,
     resetChat,
-  } = useAdvisorChat(userId, { profile, autoStart });
+  } = useAdvisorChat(userId, { profile, autoStart, persist: persistChat });
 
   const scrollRef = useRef(null);
 

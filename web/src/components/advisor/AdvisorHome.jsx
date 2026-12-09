@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Box, Button, Typography } from "@mui/material";
-import SpaIcon from "@mui/icons-material/Spa";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import AdvisorChat from "@/components/routine/AdvisorChat";
 import ProfileBuilder from "@/components/onboarding/ProfileBuilder";
@@ -12,25 +11,47 @@ import { getAdvisorGuestId } from "@/hooks/useAdvisorChat";
 import { saveAdvisorProfile } from "@/app/actions/advisorProfile";
 import { buildAdvisorProfile, isProfileComplete } from "@/utils/advisorProfile";
 
-const STARTED_SESSION_KEY = "curl_concierge_started";
+// The builder question that the guest is on. It is set when the guest starts
+// the builder and removed when the profile is done. On a later visit the
+// builder opens at this question.
+const BUILDER_STEP_KEY = "curl_concierge_builder_step";
 // Set when the guest finishes the profile builder. On a later visit the chat
 // opens at once with the saved profile.
 const PROFILE_DONE_KEY = "curl_concierge_profile_done";
 const SAVE_TIMEOUT_MS = 8000;
-const ESPRESSO = "#3D3024";
-const ESPRESSO_DARK = "#261D15";
-const MUTED_EARTH = "#756657";
-const ACCENT_SAND = "#EFE8DF";
+
+// The welcome screen colours, from the Curl Concierge card for the pop-up.
+const BLUSH = "#F5E4DE";
+const INK = "#2B2725";
+const BODY_TEXT = "#4F4744";
+// Dark enough for 4.5:1 contrast on BLUSH, for the small text.
+const MUTED_TEXT = "#6F6460";
+const SLATE = "#34403E";
+const SLATE_DARK = "#26302E";
+const RULE = "rgba(43, 39, 37, 0.35)";
+const SERIF = "var(--font-newsreader), Georgia, 'Times New Roman', serif";
+// MUI uses Roboto by default. The rest of the app uses Inter (styles/typographyStyles.js).
+const SANS = '"Inter", system-ui, sans-serif';
 
 const noopSubscribe = () => () => {};
-const getStartedSnapshot = () => {
+// -1 when the guest has not started the builder.
+const getBuilderStepSnapshot = () => {
   try {
-    return window.sessionStorage.getItem(STARTED_SESSION_KEY) === "1";
+    const step = Number.parseInt(window.localStorage.getItem(BUILDER_STEP_KEY), 10);
+    return Number.isInteger(step) && step >= 0 ? step : -1;
   } catch {
-    return false;
+    return -1;
   }
 };
-const getServerStartedSnapshot = () => false;
+const getServerBuilderStepSnapshot = () => -1;
+const getServerProfileDoneSnapshot = () => false;
+const saveBuilderStep = (step) => {
+  try {
+    window.localStorage.setItem(BUILDER_STEP_KEY, String(step));
+  } catch {
+    // Without storage, the builder opens at the first question on the next visit.
+  }
+};
 const getProfileDoneSnapshot = () => {
   try {
     return window.localStorage.getItem(PROFILE_DONE_KEY) === "1";
@@ -76,12 +97,12 @@ export default function AdvisorHome() {
   const selections = useOnboardingStore((s) => s.selections);
   const profile = useMemo(() => buildAdvisorProfile(selections || {}), [selections]);
 
-  const startedInSession = useSyncExternalStore(noopSubscribe, getStartedSnapshot, getServerStartedSnapshot);
-  const profileDone = useSyncExternalStore(noopSubscribe, getProfileDoneSnapshot, getServerStartedSnapshot);
+  const savedBuilderStep = useSyncExternalStore(noopSubscribe, getBuilderStepSnapshot, getServerBuilderStepSnapshot);
+  const profileDone = useSyncExternalStore(noopSubscribe, getProfileDoneSnapshot, getServerProfileDoneSnapshot);
 
   const currentStage =
     stage ||
-    (profileDone && isProfileComplete(profile) ? "chat" : startedInSession ? "builder" : "welcome");
+    (profileDone && isProfileComplete(profile) ? "chat" : savedBuilderStep >= 0 ? "builder" : "welcome");
 
   useEffect(() => {
     // Wake the Render backend while the guest goes through the profile builder.
@@ -89,12 +110,8 @@ export default function AdvisorHome() {
   }, []);
 
   const handleStart = () => {
+    saveBuilderStep(0);
     setStage("builder");
-    try {
-      window.sessionStorage.setItem(STARTED_SESSION_KEY, "1");
-    } catch {
-      // Ignore storage failures in restricted private-browsing modes.
-    }
   };
 
   const handleBuilderComplete = () => {
@@ -108,6 +125,9 @@ export default function AdvisorHome() {
     await savePromiseRef.current;
     try {
       window.localStorage.setItem(PROFILE_DONE_KEY, "1");
+      // Remove the step only now. A reload on the "creating" screen then opens
+      // the last builder question, not the welcome screen.
+      window.localStorage.removeItem(BUILDER_STEP_KEY);
     } catch {
       // Without storage, the guest sees the builder again on the next visit.
     }
@@ -123,7 +143,17 @@ export default function AdvisorHome() {
   };
 
   if (currentStage === "builder") {
-    return <ProfileBuilder showWelcome={false} key={editing ? "edit" : "new"} onComplete={handleBuilderComplete} />;
+    // A guest who edits a finished profile starts at the first question, and
+    // the step is not saved: a reload during an edit opens the chat.
+    return (
+      <ProfileBuilder
+        showWelcome={false}
+        key={editing ? "edit" : "new"}
+        initialStep={editing ? 0 : Math.max(savedBuilderStep, 0)}
+        onStepChange={editing ? undefined : saveBuilderStep}
+        onComplete={handleBuilderComplete}
+      />
+    );
   }
 
   if (currentStage === "creating") {
@@ -141,6 +171,7 @@ export default function AdvisorHome() {
         variant="page"
         profile={profile}
         autoStart={autoStart}
+        persistChat
         onEditProfile={handleEditProfile}
       />
     );
@@ -155,51 +186,34 @@ export default function AdvisorHome() {
         alignItems: "center",
         justifyContent: "center",
         textAlign: "center",
-        px: 3,
+        px: 3.5,
         py: 5,
-        background:
-          "radial-gradient(circle at 50% 0%, rgba(139, 115, 85, 0.14) 0%, rgba(253, 252, 249, 0) 65%), #FDFCF9",
+        bgcolor: BLUSH,
       }}
     >
-      <Box sx={{ maxWidth: 380, width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <Box sx={{ maxWidth: 560, width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
         <Typography
-          variant="overline"
           sx={{
-            letterSpacing: "0.22em",
-            fontWeight: 700,
-            fontSize: "0.7rem",
-            color: "#8B7355",
-            mb: 2.5,
+            fontFamily: SANS,
+            letterSpacing: "0.3em",
+            fontWeight: 500,
+            fontSize: { xs: "0.6875rem", md: "0.8125rem" },
+            color: MUTED_TEXT,
+            mb: { xs: 2.75, md: 3.5 },
           }}
         >
           EMERSON
         </Typography>
 
-        <Box
-          sx={{
-            width: 56,
-            height: 56,
-            borderRadius: "18px",
-            bgcolor: ACCENT_SAND,
-            border: "1px solid rgba(61, 48, 36, 0.1)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            mb: 2.5,
-          }}
-        >
-          <SpaIcon sx={{ fontSize: 28, color: ESPRESSO }} />
-        </Box>
-
         <Typography
           component="h1"
           sx={{
-            fontSize: { xs: "1.85rem", sm: "2.15rem" },
-            fontWeight: 700,
-            letterSpacing: "-0.02em",
-            lineHeight: 1.15,
-            color: ESPRESSO_DARK,
-            mb: 1.5,
+            fontFamily: SERIF,
+            fontSize: { xs: "2.625rem", sm: "3.5rem", md: "4.5rem" },
+            fontWeight: 500,
+            letterSpacing: "-0.01em",
+            lineHeight: 1.05,
+            color: INK,
           }}
         >
           Curl Concierge
@@ -207,14 +221,31 @@ export default function AdvisorHome() {
 
         <Typography
           sx={{
-            fontSize: { xs: "0.98rem", sm: "1.05rem" },
-            lineHeight: 1.55,
-            color: MUTED_EARTH,
-            mb: 4,
-            maxWidth: 340,
+            fontFamily: SANS,
+            fontSize: { xs: "1.0625rem", md: "1.375rem" },
+            color: BODY_TEXT,
+            mt: { xs: 1.75, md: 2.25 },
           }}
         >
-          Answer a few questions about your curls. Then get a personalised routine and product picks.
+          Your curls, understood.
+        </Typography>
+
+        <Box
+          aria-hidden="true"
+          sx={{ width: { xs: 40, md: 56 }, height: "1px", bgcolor: RULE, my: { xs: 3.25, md: 4.25 } }}
+        />
+
+        <Typography
+          sx={{
+            fontFamily: SANS,
+            fontSize: { xs: "0.875rem", md: "1rem" },
+            lineHeight: 1.55,
+            color: MUTED_TEXT,
+            maxWidth: { xs: 320, md: 420 },
+            mb: { xs: 3.75, md: 4.5 },
+          }}
+        >
+          Answer a few questions about your curls. Then get a routine and product picks made for you.
         </Typography>
 
         <Button
@@ -224,31 +255,29 @@ export default function AdvisorHome() {
           onClick={handleStart}
           disableElevation
           sx={{
+            fontFamily: SANS,
             width: "100%",
-            maxWidth: 280,
-            minHeight: 52,
-            bgcolor: ESPRESSO,
+            maxWidth: { xs: 300, md: 340 },
+            minHeight: { xs: 52, md: 58 },
+            bgcolor: SLATE,
             color: "#FFFFFF",
-            borderRadius: "16px",
+            borderRadius: "6px",
             textTransform: "none",
             fontWeight: 600,
-            fontSize: "1rem",
-            boxShadow: "0 10px 24px rgba(61, 48, 36, 0.18)",
-            "&:hover": {
-              bgcolor: ESPRESSO_DARK,
-              boxShadow: "0 12px 28px rgba(38, 29, 21, 0.24)",
-            },
+            fontSize: { xs: "0.9375rem", md: "1.0625rem" },
+            "&:hover": { bgcolor: SLATE_DARK },
+            "&:focus-visible": { outline: `2px solid ${INK}`, outlineOffset: "3px" },
           }}
         >
           Create My Curl Profile
         </Button>
 
         <Typography
-          variant="caption"
           sx={{
-            color: "#948473",
-            mt: 2,
-            fontSize: "0.78rem",
+            fontFamily: SANS,
+            color: MUTED_TEXT,
+            mt: { xs: 2, md: 2.25 },
+            fontSize: { xs: "0.75rem", md: "0.875rem" },
           }}
         >
           No sign-in needed · Takes about 2 minutes

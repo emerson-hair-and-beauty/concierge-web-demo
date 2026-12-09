@@ -75,26 +75,84 @@ const initialMessagesFor = (profile, autoStart) => [
   { id: 'greeting', role: 'assistant', content: greetingFor(profile, autoStart) },
 ];
 
+// The chat from the last visit, kept in localStorage (the `persist` option).
+// The backend keeps the full history for the session_id, so the restored chat
+// continues the same backend session.
+const CHAT_STORAGE_KEY = 'curl_concierge_chat';
+const CHAT_STORAGE_VERSION = 1;
+const MAX_STORED_MESSAGES = 60;
+
+const readSavedChat = () => {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(CHAT_STORAGE_KEY) || 'null');
+    if (
+      saved?.version === CHAT_STORAGE_VERSION &&
+      typeof saved.sessionId === 'string' &&
+      Array.isArray(saved.messages) &&
+      saved.messages.length > 0
+    ) {
+      return saved;
+    }
+  } catch {
+    // The storage is blocked, or the value is not valid JSON.
+  }
+  return null;
+};
+
+const writeSavedChat = (chat) => {
+  try {
+    window.localStorage.setItem(
+      CHAT_STORAGE_KEY,
+      JSON.stringify({ version: CHAT_STORAGE_VERSION, ...chat })
+    );
+  } catch {
+    // With a full or blocked storage, the chat does not come back after a reload.
+  }
+};
+
+const clearSavedChat = () => {
+  try {
+    window.localStorage.removeItem(CHAT_STORAGE_KEY);
+  } catch {
+    // Nothing to clear.
+  }
+};
+
 /**
  * Live NDJSON streaming chat against `/api/advisor/chat` (decision-state pipeline).
  *
  * `profile` is the result of buildAdvisorProfile (utils/advisorProfile.js), or null.
  * With `autoStart`, the hook sends the profile as the first message when it mounts,
  * and again after "Start over". The backend then answers with its first question.
+ * With `persist`, the chat saves to localStorage after each finished turn. A mount
+ * without `autoStart` then continues the saved chat. Use `persist` only for the
+ * guest flow: a signed-in app can have more than one user in one browser.
  */
-export const useAdvisorChat = (userId, { profile = null, autoStart = false } = {}) => {
-  const sessionIdRef = useRef(null);
+export const useAdvisorChat = (
+  userId,
+  { profile = null, autoStart = false, persist = false } = {}
+) => {
+  // The chat from the last visit. autoStart starts a new chat, so it ignores it.
+  const [saved] = useState(() => (persist && !autoStart ? readSavedChat() : null));
+
+  const sessionIdRef = useRef(saved?.sessionId ?? null);
   const guestIdRef = useRef(null);
   const bufferRef = useRef('');
   const autoStartedRef = useRef(false);
 
-  const [messages, setMessages] = useState(() => initialMessagesFor(profile, autoStart));
-  const [latestProducts, setLatestProducts] = useState([]);
-  const [latestRecommendationText, setLatestRecommendationText] = useState('');
-  const [hasLiveReply, setHasLiveReply] = useState(false);
+  const [messages, setMessages] = useState(
+    () => saved?.messages ?? initialMessagesFor(profile, autoStart)
+  );
+  const [latestProducts, setLatestProducts] = useState(() => saved?.latestProducts ?? []);
+  const [latestRecommendationText, setLatestRecommendationText] = useState(
+    () => saved?.latestRecommendationText ?? ''
+  );
+  const [hasLiveReply, setHasLiveReply] = useState(() => saved?.hasLiveReply ?? false);
 
   const [isLoading, setIsLoading] = useState(false);
-  const [pendingClarification, setPendingClarification] = useState(null);
+  const [pendingClarification, setPendingClarification] = useState(
+    () => saved?.pendingClarification ?? null
+  );
   const [statusText, setStatusText] = useState('');
   const [awaitingReply, setAwaitingReply] = useState(false);
 
@@ -299,8 +357,34 @@ export const useAdvisorChat = (userId, { profile = null, autoStart = false } = {
   useEffect(() => {
     if (!autoStart || !profile || autoStartedRef.current) return;
     autoStartedRef.current = true;
+    // A new profile starts a new chat. Remove the old one now, so that a
+    // reload before the first reply does not bring it back.
+    if (persist) clearSavedChat();
     sendProfile();
-  }, [autoStart, profile, sendProfile]);
+  }, [autoStart, profile, sendProfile, persist]);
+
+  // Save the chat after each finished turn. A turn that streams is not saved,
+  // so a reload in the middle of a reply goes back to the last finished turn.
+  useEffect(() => {
+    if (!persist || isLoading || messages.length < 2 || !sessionIdRef.current) return;
+    writeSavedChat({
+      sessionId: sessionIdRef.current,
+      messages: messages.slice(-MAX_STORED_MESSAGES),
+      pendingClarification,
+      latestProducts,
+      latestRecommendationText,
+      hasLiveReply,
+      savedAt: new Date().toISOString(),
+    });
+  }, [
+    persist,
+    isLoading,
+    messages,
+    pendingClarification,
+    latestProducts,
+    latestRecommendationText,
+    hasLiveReply,
+  ]);
 
   const selectOption = useCallback(
     (optionOrLabel) => {
@@ -324,6 +408,7 @@ export const useAdvisorChat = (userId, { profile = null, autoStart = false } = {
   // A new session with the same profile. With autoStart, the profile goes again
   // as the first message, so the backend starts from the profile.
   const resetChat = useCallback(() => {
+    if (persist) clearSavedChat();
     sessionIdRef.current = generateUUID();
     bufferRef.current = '';
     setMessages(initialMessagesFor(profile, autoStart));
@@ -336,7 +421,7 @@ export const useAdvisorChat = (userId, { profile = null, autoStart = false } = {
     if (autoStart && profile) {
       sendProfile();
     }
-  }, [autoStart, profile, sendProfile]);
+  }, [autoStart, profile, sendProfile, persist]);
 
   const activeOptions = !isLoading ? pendingClarification?.options || [] : [];
 
