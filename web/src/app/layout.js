@@ -1,4 +1,4 @@
-import { Inter } from "next/font/google";
+import { Inter, Newsreader } from "next/font/google";
 import CssBaseline from "@mui/material/CssBaseline";
 import ClientLayout from "./client-layout";
 
@@ -7,6 +7,14 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-inter",
+});
+
+// The serif for the Curl Concierge title (the welcome screen).
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  variable: "--font-newsreader",
 });
 
 export const metadata = {
@@ -26,7 +34,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.className}>
+    <html lang="en" className={`${inter.className} ${newsreader.variable}`}>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#2D5A4A" />

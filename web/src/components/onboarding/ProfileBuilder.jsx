@@ -255,16 +255,31 @@ const QUESTION_STEPS = [
 
 const TOTAL_QUESTION_STEPS = QUESTION_STEPS.length;
 
+// The step to open at. It is the saved step, but not a step after the first
+// step that has a missing answer (for example, when the stored answers were cleared).
+const resumeStep = (savedStep, selections) => {
+  const step = Number.isInteger(savedStep)
+    ? Math.min(Math.max(savedStep, 0), TOTAL_QUESTION_STEPS - 1)
+    : 0;
+  const firstIncomplete = QUESTION_STEPS.findIndex((s) => !s.validate(selections));
+  return firstIncomplete === -1 ? step : Math.min(step, firstIncomplete);
+};
+
 // The curl profile builder: the welcome screen and the question steps.
 // The answers go into useOnboardingStore. The parent decides what happens next:
 // onComplete runs when the guest taps "Create My Curl Profile" on the last step.
-// showWelcome={false} starts at the first question.
-export default function ProfileBuilder({ onComplete, showWelcome = true }) {
-  const [screen, setScreen] = useState(showWelcome ? -1 : 0);
+// showWelcome={false} starts at a question: initialStep (0 is the first question).
+// onStepChange(step) runs each time the guest goes to a different question.
+export default function ProfileBuilder({ onComplete, showWelcome = true, initialStep = 0, onStepChange }) {
+  const selections = useOnboardingStore((s) => s.selections) || {};
+  const [screen, setScreen] = useState(() => (showWelcome ? -1 : resumeStep(initialStep, selections)));
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
-  const selections = useOnboardingStore((s) => s.selections) || {};
+  const goToStep = (step) => {
+    setScreen(step);
+    if (onStepChange) onStepChange(step);
+  };
 
   const isFirstQuestion = screen === 0;
   const isLastQuestion = screen === TOTAL_QUESTION_STEPS - 1;
@@ -278,17 +293,17 @@ export default function ProfileBuilder({ onComplete, showWelcome = true }) {
     if (isLastQuestion) {
       if (onComplete) onComplete();
     } else {
-      setScreen((prev) => prev + 1);
+      goToStep(screen + 1);
     }
   };
 
   const handleBack = () => {
-    if (screen > 0) setScreen((prev) => prev - 1);
+    if (screen > 0) goToStep(screen - 1);
   };
 
   // Welcome Screen
   if (screen === -1) {
-    return <WelcomeScreen onStart={() => setScreen(0)} />;
+    return <WelcomeScreen onStart={() => goToStep(0)} />;
   }
 
   // Question Steps
