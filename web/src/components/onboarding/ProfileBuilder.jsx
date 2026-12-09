@@ -280,7 +280,14 @@ const resumeStep = (savedStep, selections) => {
 // onComplete runs when the guest taps "Create My Curl Profile" on the last step.
 // showWelcome={false} starts at a question: initialStep (0 is the first question).
 // onStepChange(step) runs each time the guest goes to a different question.
-export default function ProfileBuilder({ onComplete, showWelcome = true, initialStep = 0, onStepChange }) {
+// completeLabel is the text of the button on the last question.
+export default function ProfileBuilder({
+  onComplete,
+  showWelcome = true,
+  initialStep = 0,
+  onStepChange,
+  completeLabel = "Create My Curl Profile",
+}) {
   const selections = useOnboardingStore((s) => s.selections) || {};
   const [screen, setScreen] = useState(() => (showWelcome ? -1 : resumeStep(initialStep, selections)));
   const theme = useTheme();
@@ -338,8 +345,8 @@ export default function ProfileBuilder({ onComplete, showWelcome = true, initial
 
       <Box sx={{ width: "100%", px: { xs: 2.5, sm: 4, md: 8 }, py: { xs: 2, md: 2.5 }, flexShrink: 0, bgcolor: BLUSH, borderTop: `1px solid ${BORDER}` }}>
         <Box sx={{ maxWidth: "800px", mx: "auto", display: "flex", justifyContent: "space-between", gap: 2 }}>
-          <Button onClick={handleBack} disabled={isFirstQuestion} variant="outlined" size={isMobile ? "medium" : "large"} sx={{ fontFamily: SANS, minWidth: { xs: "90px", sm: 120 }, color: INK, borderColor: BORDER_STRONG, borderRadius: "6px", textTransform: "none", fontWeight: 600, "&:hover": { borderColor: INK, bgcolor: "rgba(43, 39, 37, 0.04)" }, "&.Mui-disabled": { borderColor: BORDER, color: "rgba(43, 39, 37, 0.35)" } }}>Previous</Button>
-          <Button onClick={handleNext} variant="contained" disabled={!isCurrentStepValid} size={isMobile ? "medium" : "large"} sx={{ fontFamily: SANS, minWidth: { xs: "160px", sm: 200 }, borderRadius: "6px", textTransform: "none", fontWeight: 600, fontSize: { xs: "0.92rem", md: "1rem" }, bgcolor: SLATE, color: "#FFFFFF", boxShadow: "none", "&:hover": { bgcolor: SLATE_DARK, boxShadow: "none" }, "&.Mui-disabled": { bgcolor: "rgba(52, 64, 62, 0.28)", color: "rgba(255, 255, 255, 0.92)" } }}>{isLastQuestion ? "Create My Curl Profile" : "Next Step"}</Button>
+          <Button onClick={handleBack} disabled={isFirstQuestion} variant="outlined" size={isMobile ? "medium" : "large"} sx={{ fontFamily: SANS, minWidth: { xs: "84px", sm: 120 }, px: { xs: 1.5, sm: 2.75 }, color: INK, borderColor: BORDER_STRONG, borderRadius: "6px", textTransform: "none", fontWeight: 600, "&:hover": { borderColor: INK, bgcolor: "rgba(43, 39, 37, 0.04)" }, "&.Mui-disabled": { borderColor: BORDER, color: "rgba(43, 39, 37, 0.35)" } }}>Previous</Button>
+          <Button onClick={handleNext} variant="contained" disabled={!isCurrentStepValid} size={isMobile ? "medium" : "large"} sx={{ fontFamily: SANS, minWidth: { xs: "160px", sm: 200 }, px: { xs: 1.5, sm: 2.75 }, borderRadius: "6px", textTransform: "none", fontWeight: 600, fontSize: { xs: "0.92rem", md: "1rem" }, bgcolor: SLATE, color: "#FFFFFF", boxShadow: "none", "&:hover": { bgcolor: SLATE_DARK, boxShadow: "none" }, "&.Mui-disabled": { bgcolor: "rgba(52, 64, 62, 0.28)", color: "rgba(255, 255, 255, 0.92)" } }}>{isLastQuestion ? completeLabel : "Next Step"}</Button>
         </Box>
       </Box>
     </Box>

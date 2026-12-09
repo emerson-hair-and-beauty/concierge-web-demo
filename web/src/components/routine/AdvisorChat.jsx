@@ -788,7 +788,8 @@ export default function AdvisorChat({
           >
             <CircularProgress size={15} sx={{ color: SLATE }} />
             <Typography variant="caption" sx={{ color: MUTED_TEXT, fontWeight: 500 }}>
-              {statusText || 'Putting your routine together…'}
+              {/* The same text as the backend's first status (see STATUS_TEXT in useAdvisorChat). */}
+              {statusText || 'Thinking about your curls…'}
             </Typography>
           </Box>
         )}

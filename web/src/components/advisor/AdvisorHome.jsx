@@ -162,6 +162,7 @@ function AdvisorFlow() {
         key={editing ? "edit" : "new"}
         initialStep={editing ? 0 : Math.max(savedBuilderStep, 0)}
         onStepChange={editing ? undefined : saveBuilderStep}
+        completeLabel="Take Me to Curl Concierge"
         onComplete={handleBuilderComplete}
       />
     );
