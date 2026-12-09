@@ -36,11 +36,10 @@ export const GCC_COUNTRIES = [
 ];
 
 export const HAIR_LENGTH_OPTIONS = [
-  { value: "short", label: "Short", description: "Above chin" },
-  { value: "chin_to_shoulder", label: "Chin to Shoulder", description: "Chin to shoulder length" },
-  { value: "shoulder_to_midback", label: "Shoulder to Mid-Back", description: "Shoulder to mid-back" },
-  { value: "midback_to_waist", label: "Mid-Back to Waist", description: "Mid-back to waist" },
-  { value: "waist_plus", label: "Waist Length or Longer", description: "Waist length or longer" },
+  { value: "short", label: "Short", description: "Shoulder or shorter" },
+  { value: "medium", label: "Medium", description: "Shoulder to mid-back" },
+  { value: "long", label: "Long", description: "Mid-back to waist" },
+  { value: "very_long", label: "Very Long", description: "Waist length or longer" },
 ];
 
 export const GENDER_OPTIONS = [
