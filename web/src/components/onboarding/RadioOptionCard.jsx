@@ -90,7 +90,10 @@ export default function RadioOptionCard({ option, isChecked }) {
         {isChecked ? (
           <RadioButtonCheckedIcon sx={{ color: SLATE }} />
         ) : (
-          <RadioButtonUncheckedIcon sx={{ color: "rgba(43, 39, 37, 0.35)" }} />
+          <RadioButtonUncheckedIcon
+            // 3.5:1 contrast on the card. A paler circle is hard to see.
+            sx={{ color: "rgba(43, 39, 37, 0.55)" }}
+          />
         )}
       </Box>
     </Card>

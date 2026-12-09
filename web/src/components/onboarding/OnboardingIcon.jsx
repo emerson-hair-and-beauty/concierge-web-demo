@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Box, alpha } from "@mui/material";
+import { SLATE } from "@/styles/curlConcierge";
 
 const GLASS_STYLE = {
   background: "rgba(255, 255, 255, 0.45)",
@@ -22,37 +23,13 @@ const FloatingAnimation = {
   animation: "float 4s ease-in-out infinite",
 };
 
-const COLOR_MAP = {
-  // Density: Yellow/Orange
-  density_thin: "#FFD97B",
-  density_medium: "#FFB03B",
-  density_thick: "#FF8C00",
-  // Texture: Blue/Purple
-  texture_straight: "#4FC3F7",
-  texture_wavy: "#7986CB",
-  texture_curly: "#9575CD",
-  texture_coily: "#4DB6AC",
-  // Damage: Red/Pink
-  check_solid: "#4CAF50", // Positive/Healthy
-  check_damaged: "#FF5252", // Critical/Damaged
-  // Porosity: Indigo/Deep Orange
-  porosity_smooth: "#81C784",
-  porosity_wiry: "#FF8A65",
-  porosity_rough: "#A1887F",
-  porosity_slow: "#64B5F6",
-  porosity_med: "#BA68C8",
-  porosity_fast: "#FFD54F",
-  // Scalp: Teal, Orange, Sage, Pink
-  scalp_oily: "#4DB6AC",
-  scalp_dry: "#FF8A65",
-  scalp_normal: "#81C784",
-  scalp_sensitive: "#F06292",
-  // Fallback
-  default: "#95ABA1",
-};
+// All icons use the slate accent of the Curl Concierge palette. The shape tells
+// the options apart, and the label names each option. One colour also stops a
+// red icon from marking an answer (for example, chemically treated hair) as bad.
+const ICON_COLOUR = SLATE;
 
 export default function OnboardingIcon({ type, isChecked }) {
-  const baseColor = COLOR_MAP[type] || COLOR_MAP.default;
+  const baseColor = ICON_COLOUR;
   
   const glassStyle = {
     ...GLASS_STYLE,

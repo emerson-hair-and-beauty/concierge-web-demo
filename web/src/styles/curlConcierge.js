@@ -9,8 +9,9 @@ export const SURFACE = "#FFFBF9"; // Cards, bubbles, and fields on BLUSH
 export const SURFACE_SOFT = "#FBEFEA"; // Panels inside a SURFACE card
 export const INK = "#2B2725"; // Titles and main text
 export const BODY_TEXT = "#4F4744";
-// Dark enough for 4.5:1 contrast on BLUSH and SURFACE, for the small text.
-export const MUTED_TEXT = "#6F6460";
+// The small grey text. It has at least 4.5:1 contrast on every background in
+// the flow: 5.3 on BLUSH, 6.4 on SURFACE, and 4.8 on a selected option card.
+export const MUTED_TEXT = "#665B57";
 export const SLATE = "#34403E"; // Buttons, selected items, and user bubbles
 export const SLATE_DARK = "#26302E"; // The hover colour for SLATE
 export const SLATE_TINT = "rgba(52, 64, 62, 0.07)"; // The background of a selected item
@@ -42,4 +43,12 @@ export const curlConciergeTheme = createTheme({
   },
   typography: { fontFamily: SANS },
   shape: { borderRadius: 6 },
+  components: {
+    // MUI draws the placeholder at 42% opacity, which gives only 2.5:1 contrast.
+    MuiInputBase: {
+      styleOverrides: {
+        input: { "&::placeholder": { color: MUTED_TEXT, opacity: 1 } },
+      },
+    },
+  },
 });
