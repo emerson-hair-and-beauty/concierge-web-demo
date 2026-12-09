@@ -71,6 +71,14 @@ const greetingFor = (profile, autoStart) => {
   return "Hi! Tell me what's going on with your curls and I'll help you work through it.";
 };
 
+// Status texts from the backend that the chat shows in other words. The backend
+// sends "Analysing your situation..." at the start of every turn
+// (concierge-1: app/chat/turn/loop.py and fixed_plan.py). Other status texts
+// show as the backend sends them.
+const STATUS_TEXT = {
+  'Analysing your situation...': 'Thinking about your curls…',
+};
+
 const initialMessagesFor = (profile, autoStart) => [
   { id: 'greeting', role: 'assistant', content: greetingFor(profile, autoStart) },
 ];
@@ -241,7 +249,9 @@ export const useAdvisorChat = (
           }
 
           if (event.type === 'status') {
-            if (typeof event.content === 'string') setStatusText(event.content);
+            if (typeof event.content === 'string') {
+              setStatusText(STATUS_TEXT[event.content] ?? event.content);
+            }
           } else if (event.type === 'clarification') {
             setAwaitingReply(false);
             const question = event.content?.question;
