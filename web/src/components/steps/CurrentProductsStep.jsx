@@ -4,8 +4,8 @@ import { Box, Chip, TextField, Typography } from "@mui/material";
 import useOnboardingStore from "@/hooks/useOnboardingStore";
 import { typographyStyles } from "@/styles/typographyStyles";
 import { NO_ROUTINE_LABEL } from "@/constants/onboardingData";
+import { SURFACE, MUTED_TEXT, SLATE, SLATE_DARK, SLATE_TINT, questionTitleSx } from "@/styles/curlConcierge";
 
-const DARK_GREEN = "#2D5A4A";
 
 // The products that the guest uses now. This step is optional: the guest can
 // type a list, tap "I don't have a set routine yet", or go to the next step.
@@ -29,6 +29,7 @@ export default function CurrentProductsStep() {
       <Typography
         sx={{
           ...typographyStyles.h2,
+          ...questionTitleSx,
           fontSize: { xs: "1.5rem", md: "2rem" },
           mb: 0.5,
         }}
@@ -38,7 +39,7 @@ export default function CurrentProductsStep() {
       <Typography
         sx={{
           ...typographyStyles.caption,
-          color: "#0009",
+          color: MUTED_TEXT,
           fontSize: { xs: "0.85rem", md: "1rem" },
           mb: 3,
         }}
@@ -56,9 +57,9 @@ export default function CurrentProductsStep() {
         disabled={noRoutine}
         sx={{
           "& .MuiOutlinedInput-root": {
-            borderRadius: "12px",
-            background: "#FFF",
-            "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: DARK_GREEN },
+            borderRadius: "8px",
+            background: SURFACE,
+            "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: SLATE },
           },
         }}
       />
@@ -70,10 +71,10 @@ export default function CurrentProductsStep() {
         sx={{
           mt: 2,
           fontWeight: 600,
-          borderColor: DARK_GREEN,
-          color: noRoutine ? "#FFF" : DARK_GREEN,
-          bgcolor: noRoutine ? DARK_GREEN : "transparent",
-          "&:hover": { bgcolor: noRoutine ? "#234839" : "rgba(45, 90, 74, 0.08)" },
+          borderColor: SLATE,
+          color: noRoutine ? "#FFF" : SLATE,
+          bgcolor: noRoutine ? SLATE : "transparent",
+          "&:hover": { bgcolor: noRoutine ? SLATE_DARK : SLATE_TINT },
         }}
       />
     </Box>

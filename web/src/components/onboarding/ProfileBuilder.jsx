@@ -13,6 +13,16 @@ import {
 import { typographyStyles } from "@/styles/typographyStyles";
 import useOnboardingStore from "@/hooks/useOnboardingStore";
 import { POROSITY_QUESTIONS } from "@/constants/onboardingData";
+import {
+  BLUSH,
+  INK,
+  MUTED_TEXT,
+  SLATE,
+  SLATE_DARK,
+  BORDER,
+  BORDER_STRONG,
+  SANS,
+} from "@/styles/curlConcierge";
 
 // Steps
 import AboutYouStep from "@/components/steps/AboutYouStep";
@@ -308,15 +318,15 @@ export default function ProfileBuilder({ onComplete, showWelcome = true, initial
 
   // Question Steps
   return (
-    <Box sx={{ height: ["100vh", "100dvh"], display: "flex", flexDirection: "column", bgcolor: LIGHT_BG, overflow: "hidden" }}>
+    <Box sx={{ height: ["100vh", "100dvh"], display: "flex", flexDirection: "column", bgcolor: BLUSH, overflow: "hidden" }}>
       <Box sx={{ width: "100%", px: { xs: 2.5, sm: 4, md: 8 }, pt: { xs: 2.5, md: 4 }, pb: 1.5, flexShrink: 0 }}>
         <Box sx={{ maxWidth: "800px", mx: "auto" }}>
           <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
-            <Typography sx={{ fontWeight: 800, letterSpacing: 2, fontSize: "0.8rem", color: DARK_GREEN, opacity: 0.7 }}>EMERSON</Typography>
-            <Typography variant="body2" sx={{ ...typographyStyles, fontWeight: 600, fontSize: "0.82rem", color: SAGE }}>Step {screen + 1} of {TOTAL_QUESTION_STEPS}</Typography>
+            <Typography sx={{ fontFamily: SANS, fontWeight: 500, letterSpacing: "0.3em", fontSize: "0.72rem", color: MUTED_TEXT }}>EMERSON</Typography>
+            <Typography variant="body2" sx={{ ...typographyStyles, fontWeight: 500, fontSize: "0.82rem", color: MUTED_TEXT }}>Step {screen + 1} of {TOTAL_QUESTION_STEPS}</Typography>
           </Box>
-          <LinearProgress variant="determinate" value={progress} sx={{ height: { xs: 5, md: 6 }, borderRadius: 4, bgcolor: "rgba(0,0,0,0.05)", "& .MuiLinearProgress-bar": { bgcolor: DARK_GREEN, borderRadius: 4, transition: "transform 0.4s ease" } }} />
-          <Typography sx={{ ...typographyStyles, color: DARK_GREEN, fontWeight: 600, fontSize: { xs: "0.78rem", md: "0.9rem" }, mt: 1, opacity: 0.65, letterSpacing: "0.04em", textTransform: "uppercase" }}>{currentStep?.title}</Typography>
+          <LinearProgress variant="determinate" value={progress} sx={{ height: { xs: 4, md: 5 }, borderRadius: 4, bgcolor: "rgba(43, 39, 37, 0.08)", "& .MuiLinearProgress-bar": { bgcolor: SLATE, borderRadius: 4, transition: "transform 0.4s ease" } }} />
+          <Typography sx={{ ...typographyStyles, color: MUTED_TEXT, fontWeight: 500, fontSize: { xs: "0.72rem", md: "0.8rem" }, mt: 1.25, letterSpacing: "0.16em", textTransform: "uppercase" }}>{currentStep?.title}</Typography>
         </Box>
       </Box>
 
@@ -326,10 +336,10 @@ export default function ProfileBuilder({ onComplete, showWelcome = true, initial
         </Fade>
       </Box>
 
-      <Box sx={{ width: "100%", px: { xs: 2.5, sm: 4, md: 8 }, py: { xs: 2, md: 2.5 }, flexShrink: 0, bgcolor: "#FFF", borderTop: "1px solid rgba(0,0,0,0.05)", boxShadow: "0 -4px 20px rgba(0,0,0,0.02)" }}>
+      <Box sx={{ width: "100%", px: { xs: 2.5, sm: 4, md: 8 }, py: { xs: 2, md: 2.5 }, flexShrink: 0, bgcolor: BLUSH, borderTop: `1px solid ${BORDER}` }}>
         <Box sx={{ maxWidth: "800px", mx: "auto", display: "flex", justifyContent: "space-between", gap: 2 }}>
-          <Button onClick={handleBack} disabled={isFirstQuestion} variant="outlined" size={isMobile ? "medium" : "large"} sx={{ minWidth: { xs: "90px", sm: 120 }, color: SAGE, borderColor: SAGE, borderRadius: "12px", textTransform: "none", fontWeight: 600 }}>Previous</Button>
-          <Button onClick={handleNext} variant="contained" disabled={!isCurrentStepValid} size={isMobile ? "medium" : "large"} sx={{ minWidth: { xs: "160px", sm: 200 }, borderRadius: "12px", textTransform: "none", fontWeight: 700, fontSize: { xs: "0.92rem", md: "1rem" }, bgcolor: isCurrentStepValid ? DARK_GREEN : SAGE }}>{isLastQuestion ? "Create My Curl Profile" : "Next Step"}</Button>
+          <Button onClick={handleBack} disabled={isFirstQuestion} variant="outlined" size={isMobile ? "medium" : "large"} sx={{ fontFamily: SANS, minWidth: { xs: "90px", sm: 120 }, color: INK, borderColor: BORDER_STRONG, borderRadius: "6px", textTransform: "none", fontWeight: 600, "&:hover": { borderColor: INK, bgcolor: "rgba(43, 39, 37, 0.04)" }, "&.Mui-disabled": { borderColor: BORDER, color: "rgba(43, 39, 37, 0.35)" } }}>Previous</Button>
+          <Button onClick={handleNext} variant="contained" disabled={!isCurrentStepValid} size={isMobile ? "medium" : "large"} sx={{ fontFamily: SANS, minWidth: { xs: "160px", sm: 200 }, borderRadius: "6px", textTransform: "none", fontWeight: 600, fontSize: { xs: "0.92rem", md: "1rem" }, bgcolor: SLATE, color: "#FFFFFF", boxShadow: "none", "&:hover": { bgcolor: SLATE_DARK, boxShadow: "none" }, "&.Mui-disabled": { bgcolor: "rgba(52, 64, 62, 0.28)", color: "rgba(255, 255, 255, 0.92)" } }}>{isLastQuestion ? "Create My Curl Profile" : "Next Step"}</Button>
         </Box>
       </Box>
     </Box>

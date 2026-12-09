@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Box, Button, Typography } from "@mui/material";
+import { Box, Button, GlobalStyles, Typography } from "@mui/material";
+import { ThemeProvider } from "@mui/material/styles";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import AdvisorChat from "@/components/routine/AdvisorChat";
 import ProfileBuilder from "@/components/onboarding/ProfileBuilder";
@@ -10,6 +11,18 @@ import useOnboardingStore from "@/hooks/useOnboardingStore";
 import { getAdvisorGuestId } from "@/hooks/useAdvisorChat";
 import { saveAdvisorProfile } from "@/app/actions/advisorProfile";
 import { buildAdvisorProfile, isProfileComplete } from "@/utils/advisorProfile";
+import {
+  BLUSH,
+  INK,
+  BODY_TEXT,
+  MUTED_TEXT,
+  SLATE,
+  SLATE_DARK,
+  RULE,
+  SERIF,
+  SANS,
+  curlConciergeTheme,
+} from "@/styles/curlConcierge";
 
 // The builder question that the guest is on. It is set when the guest starts
 // the builder and removed when the profile is done. On a later visit the
@@ -19,19 +32,6 @@ const BUILDER_STEP_KEY = "curl_concierge_builder_step";
 // opens at once with the saved profile.
 const PROFILE_DONE_KEY = "curl_concierge_profile_done";
 const SAVE_TIMEOUT_MS = 8000;
-
-// The welcome screen colours, from the Curl Concierge card for the pop-up.
-const BLUSH = "#F5E4DE";
-const INK = "#2B2725";
-const BODY_TEXT = "#4F4744";
-// Dark enough for 4.5:1 contrast on BLUSH, for the small text.
-const MUTED_TEXT = "#6F6460";
-const SLATE = "#34403E";
-const SLATE_DARK = "#26302E";
-const RULE = "rgba(43, 39, 37, 0.35)";
-const SERIF = "var(--font-newsreader), Georgia, 'Times New Roman', serif";
-// MUI uses Roboto by default. The rest of the app uses Inter (styles/typographyStyles.js).
-const SANS = '"Inter", system-ui, sans-serif';
 
 const noopSubscribe = () => () => {};
 // -1 when the guest has not started the builder.
@@ -86,7 +86,18 @@ const saveProfileWithTimeout = async (profile) => {
 //   2. The curl profile builder (the same steps as /onboarding, plus the new questions).
 //   3. The "creating your profile" screen, while the profile saves to Supabase.
 //   4. The full-page advisor chat. Its first message sends the profile.
+// The Curl Concierge theme (styles/curlConcierge.js) covers the whole guest flow.
 export default function AdvisorHome() {
+  return (
+    <ThemeProvider theme={curlConciergeTheme}>
+      {/* The page colour also shows beside the chat column and when a phone scrolls past the end. */}
+      <GlobalStyles styles={{ body: { backgroundColor: `${BLUSH} !important` } }} />
+      <AdvisorFlow />
+    </ThemeProvider>
+  );
+}
+
+function AdvisorFlow() {
   // null: use the stored flags. Otherwise "builder" | "creating" | "chat".
   const [stage, setStage] = useState(null);
   const [chatKey, setChatKey] = useState(0);
@@ -158,7 +169,7 @@ export default function AdvisorHome() {
 
   if (currentStage === "creating") {
     return (
-      <Box sx={{ height: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", px: 3, bgcolor: "#FDFCF9" }}>
+      <Box sx={{ height: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", px: 3, bgcolor: BLUSH }}>
         <ProfileCreatingStep onComplete={handleCreatingComplete} />
       </Box>
     );

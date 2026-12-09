@@ -27,11 +27,18 @@ import { styled } from '@mui/material/styles';
 import { useAdvisorChat } from '@/hooks/useAdvisorChat';
 import { syncAdvisorRoutineToKlaviyo } from '@/app/actions/klaviyo';
 import { DISCOVERY_BOX_URL } from '@/config/features';
+import {
+  BLUSH,
+  SURFACE,
+  SURFACE_SOFT,
+  INK,
+  MUTED_TEXT,
+  SLATE,
+  SLATE_DARK,
+  BORDER,
+  SERIF,
+} from '@/styles/curlConcierge';
 
-const ESPRESSO = '#3D3024';
-const ESPRESSO_DARK = '#261D15';
-const WARM_BG = '#FDFCF9';
-const CARD_BORDER = 'rgba(61, 48, 36, 0.12)';
 const COLLAPSE_CHAR_THRESHOLD = 420;
 const COLLAPSE_PREVIEW_CHARS = 300;
 
@@ -72,10 +79,10 @@ const ChatProvider = styled(Paper)(({ theme }) => ({
   height: '650px',
   display: 'flex',
   flexDirection: 'column',
-  background: WARM_BG,
-  border: `1px solid ${CARD_BORDER}`,
+  background: BLUSH,
+  border: `1px solid ${BORDER}`,
   borderRadius: '24px',
-  boxShadow: '0 16px 48px rgba(38, 29, 21, 0.16)',
+  boxShadow: '0 16px 48px rgba(43, 39, 37, 0.16)',
   zIndex: 2100,
   overflow: 'hidden',
   [theme.breakpoints.down('sm')]: {
@@ -94,15 +101,15 @@ const PageShell = styled(Box)({
   margin: '0 auto',
   display: 'flex',
   flexDirection: 'column',
-  background: WARM_BG,
+  background: BLUSH,
   overflow: 'hidden',
 });
 
 const ChatHeader = styled(Box)({
   padding: '12px 16px',
-  background: '#FFFFFF',
-  borderBottom: `1px solid ${CARD_BORDER}`,
-  color: ESPRESSO_DARK,
+  background: BLUSH,
+  borderBottom: `1px solid ${BORDER}`,
+  color: INK,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
@@ -125,11 +132,11 @@ const MessageBubble = styled(Box, {
   alignSelf: isUser ? 'flex-end' : 'flex-start',
   maxWidth: '88%',
   padding: '12px 15px',
-  borderRadius: isUser ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
-  background: isUser ? ESPRESSO : '#FFFFFF',
-  color: isUser ? '#FFFFFF' : ESPRESSO_DARK,
-  border: isUser ? 'none' : `1px solid ${CARD_BORDER}`,
-  boxShadow: isUser ? 'none' : '0 2px 8px rgba(38, 29, 21, 0.04)',
+  borderRadius: isUser ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
+  background: isUser ? SLATE : SURFACE,
+  color: isUser ? '#FFFFFF' : INK,
+  border: isUser ? 'none' : `1px solid ${BORDER}`,
+  boxShadow: isUser ? 'none' : '0 2px 8px rgba(43, 39, 37, 0.04)',
   fontSize: '0.9375rem',
   lineHeight: 1.5,
   whiteSpace: 'pre-wrap',
@@ -138,8 +145,8 @@ const MessageBubble = styled(Box, {
 
 const InputArea = styled(Box)({
   padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))',
-  background: '#FFFFFF',
-  borderTop: `1px solid ${CARD_BORDER}`,
+  background: BLUSH,
+  borderTop: `1px solid ${BORDER}`,
   display: 'flex',
   alignItems: 'center',
   gap: '8px',
@@ -160,22 +167,22 @@ const ProductRow = styled(Box)({
 const ProductCard = styled(Paper)({
   flex: '0 0 212px',
   scrollSnapAlign: 'start',
-  borderRadius: '16px',
-  border: `1px solid ${CARD_BORDER}`,
-  background: '#FFFFFF',
+  borderRadius: '10px',
+  border: `1px solid ${BORDER}`,
+  background: SURFACE,
   display: 'flex',
   flexDirection: 'column',
   overflow: 'hidden',
-  boxShadow: '0 4px 14px rgba(38, 29, 21, 0.05)',
+  boxShadow: '0 4px 14px rgba(43, 39, 37, 0.05)',
 });
 
 const ProductImage = styled(Box)({
   height: '132px',
-  background: '#F6F2EC',
+  background: SURFACE_SOFT,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  color: 'rgba(61, 48, 36, 0.3)',
+  color: 'rgba(43, 39, 37, 0.3)',
   padding: '8px',
   '& img': { width: '100%', height: '100%', objectFit: 'contain' },
 });
@@ -309,11 +316,11 @@ export default function AdvisorChat({
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
           <Avatar
             sx={{
-              bgcolor: '#EFE8DF',
-              color: ESPRESSO,
+              bgcolor: SURFACE,
+              color: SLATE,
               width: 34,
               height: 34,
-              border: `1px solid ${CARD_BORDER}`,
+              border: `1px solid ${BORDER}`,
             }}
           >
             <SpaIcon sx={{ fontSize: 18 }} />
@@ -321,13 +328,13 @@ export default function AdvisorChat({
           <Box>
             <Typography
               variant="subtitle2"
-              sx={{ fontWeight: 700, lineHeight: 1.2, color: ESPRESSO_DARK }}
+              sx={{ fontFamily: SERIF, fontWeight: 500, fontSize: '1.125rem', lineHeight: 1.15, color: INK }}
             >
               Curl Concierge
             </Typography>
             <Typography
               variant="caption"
-              sx={{ color: '#8B7355', display: 'block', lineHeight: 1.2, fontSize: '0.72rem' }}
+              sx={{ color: MUTED_TEXT, display: 'block', lineHeight: 1.2, fontSize: '0.72rem' }}
             >
               by Emerson
             </Typography>
@@ -340,7 +347,7 @@ export default function AdvisorChat({
               size="small"
               onClick={onEditProfile}
               disabled={isLoading}
-              sx={{ color: '#756657', '&:hover': { color: ESPRESSO_DARK } }}
+              sx={{ color: MUTED_TEXT, '&:hover': { color: INK } }}
               title="Edit profile"
             >
               <ManageAccountsOutlinedIcon fontSize="small" />
@@ -351,7 +358,7 @@ export default function AdvisorChat({
               size="small"
               onClick={handleReset}
               disabled={isLoading}
-              sx={{ color: '#756657', '&:hover': { color: ESPRESSO_DARK } }}
+              sx={{ color: MUTED_TEXT, '&:hover': { color: INK } }}
               title="Start over"
             >
               <RestartAltRoundedIcon fontSize="small" />
@@ -362,7 +369,7 @@ export default function AdvisorChat({
               <IconButton
                 size="small"
                 onClick={onSignOut}
-                sx={{ color: '#756657' }}
+                sx={{ color: MUTED_TEXT }}
                 title="Sign out"
               >
                 <LogoutIcon fontSize="small" />
@@ -372,7 +379,7 @@ export default function AdvisorChat({
             <IconButton
               size="small"
               onClick={() => setIsOpen(false)}
-              sx={{ color: '#756657' }}
+              sx={{ color: MUTED_TEXT }}
               title="Close"
             >
               <CloseIcon fontSize="small" />
@@ -410,7 +417,7 @@ export default function AdvisorChat({
                         textTransform: 'none',
                         fontWeight: 600,
                         fontSize: '0.8rem',
-                        color: '#7A5F43',
+                        color: MUTED_TEXT,
                         '&:hover': { background: 'transparent', textDecoration: 'underline' },
                       }}
                     >
@@ -456,7 +463,7 @@ export default function AdvisorChat({
                                   fontWeight: 700,
                                   letterSpacing: '0.08em',
                                   lineHeight: 1.2,
-                                  color: '#8B7355',
+                                  color: MUTED_TEXT,
                                 }}
                               >
                                 {p.step || p.category}
@@ -467,7 +474,7 @@ export default function AdvisorChat({
                               variant="subtitle2"
                               sx={{
                                 fontWeight: 700,
-                                color: ESPRESSO_DARK,
+                                color: INK,
                                 lineHeight: 1.3,
                                 display: '-webkit-box',
                                 WebkitLineClamp: 2,
@@ -479,7 +486,7 @@ export default function AdvisorChat({
                             </Typography>
 
                             {p.brand && (
-                              <Typography variant="caption" sx={{ color: '#756657', fontWeight: 500 }}>
+                              <Typography variant="caption" sx={{ color: MUTED_TEXT, fontWeight: 500 }}>
                                 {p.brand}
                               </Typography>
                             )}
@@ -515,14 +522,14 @@ export default function AdvisorChat({
                                     endIcon={<OpenInNewRoundedIcon sx={{ fontSize: '14px !important' }} />}
                                     sx={{
                                       flex: 1,
-                                      bgcolor: ESPRESSO,
+                                      bgcolor: SLATE,
                                       color: '#FFFFFF',
-                                      borderRadius: '10px',
+                                      borderRadius: '6px',
                                       textTransform: 'none',
                                       fontWeight: 600,
                                       fontSize: '0.78rem',
                                       py: 0.6,
-                                      '&:hover': { bgcolor: ESPRESSO_DARK },
+                                      '&:hover': { bgcolor: INK },
                                     }}
                                   >
                                     Shop
@@ -537,17 +544,17 @@ export default function AdvisorChat({
                                     size="small"
                                     variant="outlined"
                                     sx={{
-                                      borderColor: 'rgba(61, 48, 36, 0.3)',
-                                      color: ESPRESSO,
-                                      borderRadius: '10px',
+                                      borderColor: 'rgba(43, 39, 37, 0.3)',
+                                      color: SLATE,
+                                      borderRadius: '6px',
                                       textTransform: 'none',
                                       fontWeight: 600,
                                       fontSize: '0.76rem',
                                       py: 0.6,
                                       px: 1.25,
                                       '&:hover': {
-                                        borderColor: ESPRESSO,
-                                        bgcolor: 'rgba(61, 48, 36, 0.05)',
+                                        borderColor: SLATE,
+                                        bgcolor: 'rgba(43, 39, 37, 0.05)',
                                       },
                                     }}
                                   >
@@ -575,26 +582,26 @@ export default function AdvisorChat({
                         gap: 1.5,
                         px: 2,
                         py: 1.25,
-                        borderRadius: '14px',
-                        bgcolor: '#F6F1EA',
-                        border: `1px solid ${CARD_BORDER}`,
-                        color: ESPRESSO_DARK,
+                        borderRadius: '10px',
+                        bgcolor: SURFACE_SOFT,
+                        border: `1px solid ${BORDER}`,
+                        color: INK,
                         textDecoration: 'none',
-                        '&:hover': { borderColor: ESPRESSO },
+                        '&:hover': { borderColor: SLATE },
                       }}
                     >
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-                        <CardGiftcardRoundedIcon sx={{ fontSize: 20, color: '#8B7355' }} />
+                        <CardGiftcardRoundedIcon sx={{ fontSize: 20, color: MUTED_TEXT }} />
                         <Box>
                           <Typography sx={{ fontSize: '0.84rem', fontWeight: 600, lineHeight: 1.25 }}>
                             Want to sample minis first?
                           </Typography>
-                          <Typography variant="caption" sx={{ color: '#756657' }}>
+                          <Typography variant="caption" sx={{ color: MUTED_TEXT }}>
                             Try the Curl Discovery Box
                           </Typography>
                         </Box>
                       </Box>
-                      <OpenInNewRoundedIcon sx={{ fontSize: 16, color: '#756657' }} />
+                      <OpenInNewRoundedIcon sx={{ fontSize: 16, color: MUTED_TEXT }} />
                     </Box>
                   )}
                 </>
@@ -619,13 +626,13 @@ export default function AdvisorChat({
                   textAlign: 'left',
                   fontWeight: 500,
                   fontSize: '0.875rem',
-                  borderRadius: '999px',
-                  borderColor: opt.isSkip ? 'transparent' : 'rgba(61, 48, 36, 0.28)',
-                  color: opt.isSkip ? '#756657' : ESPRESSO_DARK,
-                  background: opt.isSkip ? 'rgba(61, 48, 36, 0.05)' : '#FFFFFF',
+                  borderRadius: '6px',
+                  borderColor: opt.isSkip ? 'transparent' : 'rgba(43, 39, 37, 0.28)',
+                  color: opt.isSkip ? MUTED_TEXT : INK,
+                  background: opt.isSkip ? 'rgba(43, 39, 37, 0.05)' : SURFACE,
                   '&:hover': {
-                    borderColor: opt.isSkip ? 'transparent' : ESPRESSO,
-                    background: 'rgba(61, 48, 36, 0.08)',
+                    borderColor: opt.isSkip ? 'transparent' : SLATE,
+                    background: 'rgba(43, 39, 37, 0.08)',
                   },
                 }}
               >
@@ -650,13 +657,13 @@ export default function AdvisorChat({
                   textTransform: 'none',
                   fontSize: '0.82rem',
                   fontWeight: 500,
-                  borderRadius: '999px',
-                  borderColor: 'rgba(61, 48, 36, 0.22)',
-                  color: ESPRESSO,
-                  background: '#FFFFFF',
+                  borderRadius: '6px',
+                  borderColor: 'rgba(43, 39, 37, 0.22)',
+                  color: SLATE,
+                  background: SURFACE,
                   '&:hover': {
-                    borderColor: ESPRESSO,
-                    background: 'rgba(61, 48, 36, 0.05)',
+                    borderColor: SLATE,
+                    background: 'rgba(43, 39, 37, 0.05)',
                   },
                 }}
               >
@@ -671,17 +678,17 @@ export default function AdvisorChat({
             sx={{
               mt: 0.5,
               p: 2,
-              borderRadius: '16px',
-              bgcolor: '#F6F2EC',
-              border: `1px solid ${CARD_BORDER}`,
+              borderRadius: '10px',
+              bgcolor: SURFACE_SOFT,
+              border: `1px solid ${BORDER}`,
               alignSelf: 'stretch',
             }}
           >
             {emailStatus === 'saved' ? (
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <CheckCircleOutlineRoundedIcon sx={{ fontSize: 20, color: '#2D5A4A' }} />
-                  <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: ESPRESSO_DARK }}>
+                  <CheckCircleOutlineRoundedIcon sx={{ fontSize: 20, color: SLATE }} />
+                  <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: INK }}>
                     Routine saved to {savedEmail}
                   </Typography>
                 </Box>
@@ -693,7 +700,7 @@ export default function AdvisorChat({
                     minWidth: 0,
                     textTransform: 'none',
                     fontSize: '0.78rem',
-                    color: '#756657',
+                    color: MUTED_TEXT,
                   }}
                 >
                   Edit
@@ -702,14 +709,14 @@ export default function AdvisorChat({
             ) : (
               <Box component="form" onSubmit={handleEmailSave}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                  <MailOutlineRoundedIcon sx={{ fontSize: 18, color: ESPRESSO }} />
-                  <Typography sx={{ fontSize: '0.88rem', fontWeight: 700, color: ESPRESSO_DARK }}>
+                  <MailOutlineRoundedIcon sx={{ fontSize: 18, color: SLATE }} />
+                  <Typography sx={{ fontSize: '0.88rem', fontWeight: 700, color: INK }}>
                     Save your routine
                   </Typography>
                 </Box>
                 <Typography
                   variant="caption"
-                  sx={{ display: 'block', color: '#756657', mb: 1.5, lineHeight: 1.4 }}
+                  sx={{ display: 'block', color: MUTED_TEXT, mb: 1.5, lineHeight: 1.4 }}
                 >
                   Enter your email to keep your curl profile and product picks saved.
                 </Typography>
@@ -730,8 +737,8 @@ export default function AdvisorChat({
                     helperText={emailError}
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        borderRadius: '12px',
-                        background: '#FFFFFF',
+                        borderRadius: '6px',
+                        background: SURFACE,
                         fontSize: '1rem',
                       },
                     }}
@@ -744,13 +751,13 @@ export default function AdvisorChat({
                     sx={{
                       minHeight: 40,
                       px: 2.5,
-                      borderRadius: '12px',
-                      bgcolor: ESPRESSO,
+                      borderRadius: '6px',
+                      bgcolor: SLATE,
                       color: '#FFFFFF',
                       textTransform: 'none',
                       fontWeight: 600,
                       flexShrink: 0,
-                      '&:hover': { bgcolor: ESPRESSO_DARK },
+                      '&:hover': { bgcolor: INK },
                     }}
                   >
                     {emailStatus === 'saving' ? (
@@ -772,15 +779,15 @@ export default function AdvisorChat({
               ml: 0.5,
               py: 0.75,
               px: 1.5,
-              borderRadius: '999px',
-              bgcolor: '#F6F2EC',
+              borderRadius: '6px',
+              bgcolor: SURFACE_SOFT,
               display: 'flex',
               alignItems: 'center',
               gap: 1,
             }}
           >
-            <CircularProgress size={15} sx={{ color: ESPRESSO }} />
-            <Typography variant="caption" sx={{ color: '#756657', fontWeight: 500 }}>
+            <CircularProgress size={15} sx={{ color: SLATE }} />
+            <Typography variant="caption" sx={{ color: MUTED_TEXT, fontWeight: 500 }}>
               {statusText || 'Putting your routine together…'}
             </Typography>
           </Box>
@@ -804,12 +811,12 @@ export default function AdvisorChat({
           variant="outlined"
           sx={{
             '& .MuiOutlinedInput-root': {
-              borderRadius: '14px',
-              background: '#F8F5F0',
+              borderRadius: '8px',
+              background: SURFACE,
               fontSize: '1rem',
-              '& fieldset': { borderColor: CARD_BORDER },
-              '&:hover fieldset': { borderColor: 'rgba(61, 48, 36, 0.28)' },
-              '&.Mui-focused fieldset': { borderColor: ESPRESSO },
+              '& fieldset': { borderColor: BORDER },
+              '&:hover fieldset': { borderColor: 'rgba(43, 39, 37, 0.28)' },
+              '&.Mui-focused fieldset': { borderColor: SLATE },
             },
           }}
         />
@@ -820,12 +827,12 @@ export default function AdvisorChat({
           sx={{
             width: 42,
             height: 42,
-            bgcolor: ESPRESSO,
+            bgcolor: SLATE,
             color: '#FFFFFF',
-            borderRadius: '13px',
+            borderRadius: '8px',
             flexShrink: 0,
-            '&:hover': { bgcolor: ESPRESSO_DARK },
-            '&.Mui-disabled': { bgcolor: '#E5DFD7', color: '#A3988C' },
+            '&:hover': { bgcolor: INK },
+            '&.Mui-disabled': { bgcolor: 'rgba(52, 64, 62, 0.16)', color: 'rgba(43, 39, 37, 0.4)' },
           }}
         >
           <SendIcon sx={{ fontSize: 18 }} />
@@ -848,13 +855,13 @@ export default function AdvisorChat({
           left: '32px',
           width: '64px',
           height: '64px',
-          background: ESPRESSO,
+          background: SLATE,
           color: 'white',
-          boxShadow: '0 8px 24px rgba(61, 48, 36, 0.3)',
+          boxShadow: '0 8px 24px rgba(43, 39, 37, 0.3)',
           transition: 'all 0.3s ease',
           zIndex: 2000,
           '&:hover': {
-            background: ESPRESSO_DARK,
+            background: SLATE_DARK,
             transform: 'scale(1.08)',
           },
           display: isOpen ? 'none' : 'flex',
@@ -868,7 +875,7 @@ export default function AdvisorChat({
         onClick={() => setIsOpen(false)}
         sx={{
           zIndex: 2050,
-          background: 'rgba(38, 29, 21, 0.22)',
+          background: 'rgba(43, 39, 37, 0.22)',
           backdropFilter: 'blur(4px)',
         }}
       />

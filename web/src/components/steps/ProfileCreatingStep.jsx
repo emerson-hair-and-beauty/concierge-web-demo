@@ -2,9 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { Box, Typography, LinearProgress } from "@mui/material";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import { MUTED_TEXT, SLATE, BORDER_STRONG, questionTitleSx } from "@/styles/curlConcierge";
 
-const DARK_GREEN = "#2D5A4A";
-const SAGE = "#95ABA1";
 
 const ANALYZING_ITEMS = [
   "Texture",
@@ -69,7 +68,7 @@ export default function ProfileCreatingStep({ onComplete }) {
           width: 80,
           height: 80,
           borderRadius: "50%",
-          bgcolor: "rgba(45,90,74,0.08)",
+          bgcolor: "rgba(52, 64, 62, 0.08)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -82,22 +81,20 @@ export default function ProfileCreatingStep({ onComplete }) {
           },
         }}
       >
-        <AutoAwesomeIcon sx={{ fontSize: 40, color: DARK_GREEN }} />
+        <AutoAwesomeIcon sx={{ fontSize: 40, color: SLATE }} />
       </Box>
 
       <Typography
         sx={{
-          fontSize: { xs: "1.5rem", md: "1.9rem" },
-          fontWeight: 800,
-          color: DARK_GREEN,
+          ...questionTitleSx,
+          fontSize: { xs: "1.75rem", md: "2.25rem" },
           mb: 1,
-          letterSpacing: "-0.01em",
         }}
       >
         Creating your curl profile…
       </Typography>
 
-      <Typography sx={{ fontSize: "0.9rem", color: "#888", mb: 5 }}>
+      <Typography sx={{ fontSize: "0.9rem", color: MUTED_TEXT, mb: 5 }}>
         This will only take a moment
       </Typography>
 
@@ -109,9 +106,9 @@ export default function ProfileCreatingStep({ onComplete }) {
           sx={{
             height: 6,
             borderRadius: 4,
-            bgcolor: "rgba(0,0,0,0.06)",
+            bgcolor: "rgba(43, 39, 37, 0.08)",
             "& .MuiLinearProgress-bar": {
-              bgcolor: DARK_GREEN,
+              bgcolor: SLATE,
               borderRadius: 4,
               transition: "transform 0.08s linear",
             },
@@ -125,7 +122,7 @@ export default function ProfileCreatingStep({ onComplete }) {
           sx={{
             fontSize: "0.75rem",
             fontWeight: 700,
-            color: SAGE,
+            color: MUTED_TEXT,
             letterSpacing: "0.1em",
             textTransform: "uppercase",
             mb: 1.5,
@@ -150,7 +147,7 @@ export default function ProfileCreatingStep({ onComplete }) {
                   width: 6,
                   height: 6,
                   borderRadius: "50%",
-                  bgcolor: i <= activeIndex ? DARK_GREEN : "#ccc",
+                  bgcolor: i <= activeIndex ? SLATE : BORDER_STRONG,
                   transition: "background 0.5s ease",
                   flexShrink: 0,
                 }}
@@ -159,7 +156,7 @@ export default function ProfileCreatingStep({ onComplete }) {
                 sx={{
                   fontSize: "0.9rem",
                   fontWeight: i === activeIndex ? 700 : 500,
-                  color: i <= activeIndex ? DARK_GREEN : "#aaa",
+                  color: i <= activeIndex ? SLATE : MUTED_TEXT,
                   transition: "all 0.5s ease",
                 }}
               >
