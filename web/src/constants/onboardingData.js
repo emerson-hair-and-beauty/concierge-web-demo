@@ -58,7 +58,7 @@ export const HUMIDITY_RESPONSE_OPTIONS = [
   },
   {
     value: "Limp",
-    label: "Limp / Weighted",
+    label: "Limp / Weighed Down",
     description: "My curls fall flat or separate when it's humid.",
     icon: "humidity_limp",
   },
