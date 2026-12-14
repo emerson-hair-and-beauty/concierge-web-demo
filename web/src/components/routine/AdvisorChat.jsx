@@ -42,12 +42,6 @@ import {
 const COLLAPSE_CHAR_THRESHOLD = 420;
 const COLLAPSE_PREVIEW_CHARS = 300;
 
-const FOLLOW_UP_SUGGESTIONS = [
-  'How do I apply & layer these?',
-  'Why do these suit my hair?',
-  'Give me a simpler 2-step option',
-];
-
 // Lightweight inline **bold** renderer without external markdown dependencies.
 const renderFormattedText = (text) => {
   if (!text) return null;
@@ -298,17 +292,6 @@ export default function AdvisorChat({
       setEmailError(result?.error || 'Could not save right now. Please try again.');
     }
   };
-
-  const askedMessagesSet = new Set(
-    messages
-      .filter((m) => m.role === 'user')
-      .map((m) => m.content.trim().toLowerCase())
-  );
-
-  const availableFollowUps =
-    hasLiveReply && !isLoading && activeOptions.length === 0
-      ? FOLLOW_UP_SUGGESTIONS.filter((s) => !askedMessagesSet.has(s.toLowerCase()))
-      : [];
 
   const chatContent = (
     <>
@@ -637,37 +620,6 @@ export default function AdvisorChat({
                 }}
               >
                 {opt.label}
-              </Button>
-            ))}
-          </OptionRow>
-        )}
-
-        {availableFollowUps.length > 0 && (
-          <OptionRow sx={{ mt: 0.25 }}>
-            {availableFollowUps.map((prompt) => (
-              <Button
-                key={prompt}
-                variant="outlined"
-                size="small"
-                onClick={() => sendMessage(prompt)}
-                sx={{
-                  minHeight: 36,
-                  px: 1.75,
-                  py: 0.6,
-                  textTransform: 'none',
-                  fontSize: '0.82rem',
-                  fontWeight: 500,
-                  borderRadius: '6px',
-                  borderColor: 'rgba(43, 39, 37, 0.22)',
-                  color: SLATE,
-                  background: SURFACE,
-                  '&:hover': {
-                    borderColor: SLATE,
-                    background: 'rgba(43, 39, 37, 0.05)',
-                  },
-                }}
-              >
-                {prompt}
               </Button>
             ))}
           </OptionRow>
